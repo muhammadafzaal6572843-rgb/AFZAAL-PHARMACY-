@@ -16,8 +16,12 @@ foreach ($dirs as $dir) {
     }
 }
 
-putenv('APP_STORAGE_PATH=' . $storagePath);
-putenv('VIEW_COMPILED_PATH=' . $storagePath . '/framework/views');
+// Copy sqlite database to /tmp if using sqlite and database file exists locally
+$localDb = __DIR__ . '/../database/database.sqlite';
+$tmpDb   = '/tmp/database.sqlite';
+if (file_exists($localDb) && !file_exists($tmpDb)) {
+    @copy($localDb, $tmpDb);
+}
 
 // Forward request to Laravel entry point
 require __DIR__ . '/../public/index.php';
