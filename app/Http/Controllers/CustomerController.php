@@ -63,4 +63,28 @@ class CustomerController extends Controller
         $sales = $customer->sales()->with('user')->latest()->paginate(15);
         return view('customers.sales', compact('customer', 'sales'));
     }
+
+    public function receivePayment(Request $request, Customer $customer)
+    {
+        if ($customer->credit_balance <= 0) {
+            return back()->with('error', 'This customer has no outstanding credit balance.');
+        }
+
+        $request->validate([
+            'amount'         => 'required|numeric|min:0.01|max:' . max(0.01, $customer->credit_balance),
+            'payment_method' => 'required|in:cash,card,bank_transfer',
+            'notes'          => 'nullable|string|max:500',
+        ]);
+
+        $amount = (float)$request->amount;
+        $customer->decrement('credit_balance', $amount);
+
+        // Record credit payment in active shift if payment is cash
+        $activeShift = \App\Models\Shift::where('user_id', auth()->id())->where('status', 'active')->first();
+        if ($activeShift && $request->payment_method === 'cash') {
+            $activeShift->increment('total_sales', $amount);
+        }
+
+        return back()->with('success', "Payment of ₨ " . number_format($amount, 2) . " received successfully from {$customer->name}. Remaining balance: ₨ " . number_format($customer->fresh()->credit_balance, 2));
+    }
 }

@@ -60,6 +60,13 @@
                     </td>
                     <td>
                         <div style="display:flex;gap:6px">
+                            @if($cust->credit_balance > 0)
+                            <button class="btn btn-outline btn-sm" style="color:#34d399;border-color:#34d399"
+                                onclick="openPaymentModal({{ $cust->id }}, '{{ addslashes($cust->name) }}', {{ $cust->credit_balance }})"
+                                title="Receive Payment">
+                                <i class="fas fa-hand-holding-usd"></i> Pay
+                            </button>
+                            @endif
                             <button class="btn btn-outline btn-sm btn-icon"
                                 onclick="editCustomer({{ $cust->id }}, '{{ addslashes($cust->name) }}', '{{ $cust->phone }}', '{{ $cust->email }}', '{{ addslashes($cust->address ?? '') }}', {{ $cust->credit_limit }})"
                                 title="Edit"><i class="fas fa-edit"></i>
@@ -79,6 +86,46 @@
         </table>
     </div>
     <div style="margin-top:20px">{{ $customers->links('vendor.pagination.custom') }}</div>
+</div>
+
+<!-- Receive Payment Modal -->
+<div class="modal-overlay" id="receivePaymentModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>💵 Receive Credit Payment</h3>
+            <button class="modal-close" onclick="closeModal('receivePaymentModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <form method="POST" id="receivePaymentForm">
+            @csrf
+            <div class="modal-body">
+                <div style="background:var(--bg-card2);padding:14px;border-radius:10px;margin-bottom:16px">
+                    <div style="font-size:13px;color:var(--text-muted)">Customer: <strong id="payCustName" style="color:var(--text)"></strong></div>
+                    <div style="font-size:16px;font-weight:800;color:#ef4444;margin-top:4px">Outstanding Debt: ₨ <span id="payCustDebt"></span></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Payment Amount (₨) *</label>
+                    <input type="number" name="amount" id="payAmount" class="form-control" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Payment Method *</label>
+                    <select name="payment_method" class="form-control" required>
+                        <option value="cash">💵 Cash</option>
+                        <option value="card">💳 Card / POS Machine</option>
+                        <option value="bank_transfer">🏦 Bank Transfer / Easypaisa / JazzCash</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes / Reference (Optional)</label>
+                    <textarea name="notes" class="form-control" rows="2" placeholder="e.g. Receipt #123, partial payment"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('receivePaymentModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="background:#10b981;border-color:#10b981"><i class="fas fa-check-circle"></i> Confirm Payment</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <!-- Add Modal -->
@@ -150,6 +197,15 @@ function editCustomer(id, name, phone, email, address, credit) {
     document.getElementById('custCredit').value = credit;
     document.getElementById('editCustomerForm').action = '/customers/' + id;
     openModal('editCustomerModal');
+}
+
+function openPaymentModal(id, name, debt) {
+    document.getElementById('payCustName').textContent = name;
+    document.getElementById('payCustDebt').textContent = parseFloat(debt).toFixed(2);
+    document.getElementById('payAmount').value = parseFloat(debt).toFixed(2);
+    document.getElementById('payAmount').max = parseFloat(debt).toFixed(2);
+    document.getElementById('receivePaymentForm').action = '/customers/' + id + '/receive-payment';
+    openModal('receivePaymentModal');
 }
 </script>
 @endpush

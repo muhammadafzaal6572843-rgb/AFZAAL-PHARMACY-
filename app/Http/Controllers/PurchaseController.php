@@ -31,7 +31,7 @@ class PurchaseController extends Controller
     public function create()
     {
         $suppliers = Supplier::where('status', 'active')->orderBy('name')->get();
-        $medicines = Medicine::active()->notExpired()->orderBy('name')->get();
+        $medicines = Medicine::active()->orderBy('name')->get();
         return view('purchases.create', compact('suppliers', 'medicines'));
     }
 
@@ -74,8 +74,14 @@ class PurchaseController extends Controller
                     'subtotal'       => $item['quantity'] * $item['purchase_price'],
                 ]);
 
-                // Auto-increment stock
-                Medicine::find($item['medicine_id'])->increment('quantity', $item['quantity']);
+                // Auto-increment stock & update latest purchase cost
+                $med = Medicine::find($item['medicine_id']);
+                if ($med) {
+                    $med->increment('quantity', $item['quantity']);
+                    if ((float)$item['purchase_price'] > 0) {
+                        $med->update(['purchase_price' => $item['purchase_price']]);
+                    }
+                }
             }
 
             DB::commit();

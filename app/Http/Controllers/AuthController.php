@@ -43,6 +43,20 @@ class AuthController extends Controller
             }
             $request->session()->regenerate();
 
+            // Auto-start active shift for cashier/user if none exists
+            $user = Auth::user();
+            $hasActiveShift = \App\Models\Shift::where('user_id', $user->id)->where('status', 'active')->exists();
+            if (!$hasActiveShift) {
+                \App\Models\Shift::create([
+                    'user_id'            => $user->id,
+                    'start_time'         => now(),
+                    'starting_cash'      => 0,
+                    'status'             => 'active',
+                    'total_sales'        => 0,
+                    'total_transactions' => 0,
+                ]);
+            }
+
             if (!Auth::user()->can('view dashboard') && Auth::user()->can('access pos')) {
                 return redirect()->route('pos.index');
             }
@@ -118,7 +132,8 @@ class AuthController extends Controller
             Log::warning("Registration Email Notice Failed: " . $e->getMessage());
         }
 
-        return redirect()->route('login')->with('success', "Registration request submitted! Your account OTP is [{$otpCode}]. Give this OTP to the Admin or enter it on the OTP Verification page to activate your account.");
+        return redirect()->route('verify-otp', ['email' => $user->email])
+            ->with('success', "Account registered successfully! A 6-digit verification OTP code has been sent to the Admin Gmail. Enter the OTP below to activate your account.");
     }
 
     public function showVerifyOtp(Request $request)
@@ -164,6 +179,21 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        if (Auth::check()) {
+            $activeShift = \App\Models\Shift::where('user_id', Auth::id())->where('status', 'active')->first();
+            if ($activeShift) {
+                $salesQuery = \App\Models\Sale::where('user_id', $activeShift->user_id)
+                    ->whereBetween('created_at', [$activeShift->start_time, now()]);
+                $activeShift->update([
+                    'end_time'           => now(),
+                    'total_sales'        => $salesQuery->sum('grand_total'),
+                    'total_transactions' => $salesQuery->count(),
+                    'status'             => 'closed',
+                    'notes'              => ($activeShift->notes ? $activeShift->notes . "\n" : '') . 'Auto-closed on logout',
+                ]);
+            }
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

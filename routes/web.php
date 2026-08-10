@@ -13,6 +13,8 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ShiftController;
+use App\Http\Controllers\ReturnController;
 
 // Authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -96,6 +98,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     });
     Route::middleware('can:edit customers')->group(function () {
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
+        Route::post('customers/{customer}/receive-payment', [CustomerController::class, 'receivePayment'])->name('customers.receive-payment');
     });
     Route::middleware('can:delete customers')->group(function () {
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
@@ -154,4 +157,15 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('can:delete users')->group(function () {
         Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     });
+
+    // --- Cashier Shifts ---
+    Route::get('shifts', [ShiftController::class, 'index'])->name('shifts.index');
+    Route::post('shifts/start', [ShiftController::class, 'start'])->name('shifts.start');
+    Route::post('shifts/end', [ShiftController::class, 'end'])->name('shifts.end');
+
+    // --- Medicine Returns & Refunds ---
+    Route::get('returns', [ReturnController::class, 'index'])->name('returns.index');
+    Route::get('returns/create', [ReturnController::class, 'create'])->name('returns.create');
+    Route::post('returns', [ReturnController::class, 'store'])->name('returns.store');
+    Route::get('returns/{return}', [ReturnController::class, 'show'])->name('returns.show');
 });

@@ -101,7 +101,11 @@ class MedicineController extends Controller
 
     public function destroy(Medicine $medicine)
     {
+        if ($medicine->saleItems()->exists() || $medicine->purchaseItems()->exists()) {
+            return back()->with('error', 'Cannot delete medicine because it has existing sales or purchase records. Mark it as Inactive instead.');
+        }
+
         $medicine->delete();
-        return back()->with('success', 'Medicine deleted.');
+        return back()->with('success', 'Medicine deleted successfully.');
     }
 }

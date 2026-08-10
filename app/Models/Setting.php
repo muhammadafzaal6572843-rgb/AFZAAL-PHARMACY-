@@ -21,7 +21,7 @@ class Setting extends Model
 
     public static function get(): self
     {
-        return self::first() ?? new self([
+        return self::first() ?? self::create([
             'pharmacy_name' => 'Afzaal Pharmacy',
             'currency' => 'PKR',
             'currency_symbol' => '₨',

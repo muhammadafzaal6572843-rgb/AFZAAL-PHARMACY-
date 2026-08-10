@@ -42,9 +42,14 @@
                     <td><span class="badge {{ $sale->status === 'completed' ? 'badge-success' : 'badge-warning' }}">{{ ucfirst($sale->status) }}</span></td>
                     <td style="font-size:12px;color:var(--text-muted)">{{ $sale->created_at->format('M d, Y') }}</td>
                     <td>
-                        <a href="{{ route('pos.invoice', $sale) }}" class="btn btn-outline btn-sm" target="_blank">
-                            <i class="fas fa-file-invoice"></i> Invoice
-                        </a>
+                        <div style="display:flex;gap:6px">
+                            <a href="{{ route('pos.invoice', $sale) }}" class="btn btn-outline btn-sm" target="_blank" title="View Invoice">
+                                <i class="fas fa-file-invoice"></i> Invoice
+                            </a>
+                            <a href="{{ route('returns.create', ['sale_id' => $sale->id]) }}" class="btn btn-outline btn-sm" style="color:#ef4444;border-color:#ef4444" title="Return Medicine">
+                                <i class="fas fa-undo-alt"></i> Return
+                            </a>
+                        </div>
                     </td>
                 </tr>
                 @empty

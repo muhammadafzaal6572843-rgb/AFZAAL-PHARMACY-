@@ -22,8 +22,8 @@ class ExpenseController extends Controller
         if ($request->filled('date_to')) {
             $query->whereDate('expense_date', '<=', $request->date_to);
         }
+        $totalExpenses = (clone $query)->sum('amount');
         $expenses = $query->latest()->paginate(15)->withQueryString();
-        $totalExpenses = $query->sum('amount');
         return view('expenses.index', compact('expenses', 'totalExpenses'));
     }
 

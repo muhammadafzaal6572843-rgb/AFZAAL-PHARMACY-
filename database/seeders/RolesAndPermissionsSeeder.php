@@ -29,8 +29,9 @@ class RolesAndPermissionsSeeder extends Seeder
             'view customers', 'create customers', 'edit customers', 'delete customers',
             // Purchases
             'view purchases', 'create purchases',
-            // Sales / POS
+            // Sales / POS / Returns
             'view sales', 'create sales', 'access pos',
+            'view returns', 'process returns',
             // Expenses
             'view expenses', 'create expenses', 'edit expenses', 'delete expenses',
             // Reports
@@ -58,6 +59,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'view customers', 'create customers', 'edit customers',
             'view purchases', 'create purchases',
             'view sales', 'create sales', 'access pos',
+            'view returns', 'process returns',
             'view expenses', 'create expenses', 'edit expenses',
             'view reports',
         ]);
@@ -69,6 +71,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'view categories',
             'view suppliers', 'view purchases', 'create purchases',
             'view sales', 'create sales', 'access pos',
+            'view returns', 'process returns',
             'view reports',
         ]);
 
@@ -76,6 +79,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $cashier->syncPermissions([
             'access pos',
             'create sales',
+            'view returns',
+            'process returns',
         ]);
 
         $storeManager = Role::firstOrCreate(['name' => 'Store Manager']);

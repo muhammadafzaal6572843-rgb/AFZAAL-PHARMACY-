@@ -94,8 +94,13 @@ class UserController extends Controller
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot delete your own account.');
         }
+
+        if ($user->sales()->exists() || $user->purchases()->exists() || $user->expenses()->exists() || $user->shifts()->exists()) {
+            return back()->with('error', 'Cannot delete user because they have recorded sales, purchases, or shift history. Change status to Inactive instead.');
+        }
+
         $user->delete();
-        return back()->with('success', 'User deleted.');
+        return back()->with('success', 'User account deleted successfully.');
     }
 
     public function toggleStatus(User $user)

@@ -24,8 +24,9 @@
                 <input type="text" name="phone" class="form-control" value="{{ old('phone', $setting->phone) }}" placeholder="+92-XXX-XXXXXXX">
             </div>
             <div class="form-group">
-                <label class="form-label">Email</label>
-                <input type="email" name="email" class="form-control" value="{{ old('email', $setting->email) }}" placeholder="info@pharmacy.com">
+                <label class="form-label">Admin Email / Gmail (Receives Registration OTPs) *</label>
+                <input type="email" name="email" class="form-control" value="{{ old('email', $setting->email) }}" placeholder="admin@gmail.com">
+                <p style="font-size:11px;color:var(--text-muted);margin-top:4px">New staff registration OTP verification codes will be sent to this Gmail address</p>
             </div>
             <div class="form-group">
                 <label class="form-label">Address</label>

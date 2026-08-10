@@ -35,6 +35,8 @@ class ReportController extends Controller
         // Summary metrics
         $totalSales     = Sale::whereBetween('created_at', [$dateFrom, $dateTo])->sum('grand_total');
         $totalSalesCount= Sale::whereBetween('created_at', [$dateFrom, $dateTo])->count();
+        $totalReturns   = \App\Models\SaleReturn::whereBetween('created_at', [$dateFrom, $dateTo])->sum('total_refund_amount');
+        $netSales       = max(0, $totalSales - $totalReturns);
         $totalPurchases = Purchase::whereBetween('created_at', [$dateFrom, $dateTo])->sum('grand_total');
         $totalExpenses  = Expense::whereBetween('expense_date', [$dateFrom->toDateString(), $dateTo->toDateString()])->sum('amount');
 
@@ -44,7 +46,7 @@ class ReportController extends Controller
         })->join('medicines', 'sale_items.medicine_id', '=', 'medicines.id')
           ->sum(DB::raw('sale_items.quantity * medicines.purchase_price'));
 
-        $grossProfit = max(0, $totalSales - $cogs);
+        $grossProfit = max(0, $netSales - $cogs);
         $netProfit   = $grossProfit - $totalExpenses;
 
         // Sales report data
@@ -88,7 +90,7 @@ class ReportController extends Controller
 
         return view('reports.index', compact(
             'dateFrom', 'dateTo', 'reportType', 'preset',
-            'totalSales', 'totalSalesCount', 'totalPurchases',
+            'totalSales', 'totalSalesCount', 'totalReturns', 'netSales', 'totalPurchases',
             'totalExpenses', 'cogs', 'grossProfit', 'netProfit',
             'sales', 'purchases', 'expenses', 'stockReport', 'topSelling'
         ));

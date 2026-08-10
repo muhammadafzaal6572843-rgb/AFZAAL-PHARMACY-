@@ -164,6 +164,46 @@
 .customer-dropdown.show { display: block; }
 .customer-opt { padding: 10px 14px; cursor: pointer; font-size: 13px; transition: background .15s; border-bottom: 1px solid rgba(51,65,85,.3); }
 .customer-opt:hover { background: rgba(99,102,241,.1); }
+
+/* Responsive POS Layout */
+@media (max-width: 1024px) {
+    .pos-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+        gap: 16px;
+    }
+    .pos-left {
+        overflow: visible;
+    }
+    .pos-cart {
+        min-height: 380px;
+        max-height: 560px;
+    }
+}
+@media (max-width: 600px) {
+    .payment-grid {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .pos-search-bar input {
+        font-size: 14px;
+        padding: 12px 14px 12px 44px;
+    }
+    .pos-search-bar i {
+        left: 14px;
+        font-size: 16px;
+    }
+    .cart-summary {
+        padding: 12px 14px;
+    }
+    .summary-row.total {
+        font-size: 17px;
+    }
+    .btn-checkout {
+        padding: 14px;
+        font-size: 15px;
+    }
+}
 </style>
 @endpush
 

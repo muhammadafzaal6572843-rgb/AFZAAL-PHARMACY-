@@ -742,14 +742,30 @@
 
     /* ─── Mobile Small (max 420px) ─── */
     @media (max-width: 420px) {
-        .grid-4 { grid-template-columns: 1fr 1fr; gap: 8px; }
-        .grid-3 { grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-4 { grid-template-columns: 1fr; gap: 8px; }
+        .grid-3 { grid-template-columns: 1fr; gap: 8px; }
         .topbar-btn[title="Quick POS"] { display: none; }
         .page-content { padding: 10px; }
         .card { padding: 12px; }
         th, td { padding: 8px; font-size: 11.5px; }
-        .btn { padding: 8px 14px; font-size: 13px; }
-        .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+        .btn { padding: 10px 14px; font-size: 13px; min-height: 42px; }
+        .btn-sm { padding: 6px 12px; font-size: 11.5px; min-height: 34px; }
+        .form-control { font-size: 14px; min-height: 42px; }
+    }
+
+    /* ─── Ultra-Wide Monitors (min 1600px) ─── */
+    @media (min-width: 1600px) {
+        .page-content {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+    }
+
+    /* Responsive Table Wrapper */
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
     </style>
     @stack('styles')
@@ -829,17 +845,25 @@
         @endcan
 
         {{-- Transactions --}}
-        @canany(['view sales', 'view purchases', 'view expenses'])
+        @canany(['view sales', 'view purchases', 'view expenses', 'view returns'])
         <div class="nav-section-title" style="margin-top:6px">Transactions</div>
         @endcanany
         @can('view sales')
         <div class="nav-item">
             <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.*') ? 'active' : '' }}" title="Sales">
                 <i class="fas fa-shopping-cart"></i>
-                <span class="nav-label">Sales</span>
+                <span class="nav-label">Sales History</span>
             </a>
         </div>
         @endcan
+        @canany(['view returns', 'process returns', 'access pos'])
+        <div class="nav-item">
+            <a href="{{ route('returns.index') }}" class="{{ request()->routeIs('returns.*') ? 'active' : '' }}" title="Medicine Returns">
+                <i class="fas fa-undo-alt"></i>
+                <span class="nav-label">Medicine Returns</span>
+            </a>
+        </div>
+        @endcanany
         @can('view purchases')
         <div class="nav-item">
             <a href="{{ route('purchases.index') }}" class="{{ request()->routeIs('purchases.*') ? 'active' : '' }}" title="Purchases">
@@ -888,6 +912,12 @@
             </a>
         </div>
         @endcan
+        <div class="nav-item">
+            <a href="{{ route('shifts.index') }}" class="{{ request()->routeIs('shifts.*') ? 'active' : '' }}" title="Cashier Shifts">
+                <i class="fas fa-business-time"></i>
+                <span class="nav-label">Cashier Shifts</span>
+            </a>
+        </div>
         @can('view users')
         <div class="nav-item">
             <a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'active' : '' }}" title="Users">
@@ -952,6 +982,13 @@
                 <i class="fas fa-cash-register"></i>
             </a>
             @endcan
+
+            {{-- Active Shift Indicator --}}
+            @php $currentActiveShift = auth()->user()->activeShift; @endphp
+            <a href="{{ route('shifts.index') }}" class="topbar-btn" style="width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:10px" title="Cashier Shift Tracking">
+                <i class="fas fa-clock" style="color:{{ $currentActiveShift ? '#10b981' : '#f59e0b' }}"></i>
+                <span class="nav-label">{{ $currentActiveShift ? 'Shift: ' . $currentActiveShift->duration : 'No Active Shift' }}</span>
+            </a>
 
             {{-- Notification Bell (expired medicines) --}}
             @php $notifCount = \App\Models\Medicine::active()->expired()->count() + \App\Models\Medicine::active()->lowStock()->count(); @endphp

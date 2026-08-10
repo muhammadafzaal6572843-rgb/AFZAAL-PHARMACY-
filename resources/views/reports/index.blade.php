@@ -106,12 +106,22 @@
             <span>➕ Total Sales Revenue</span>
             <span style="font-weight:700;color:#34d399">+₨{{ number_format($totalSales, 2) }}</span>
         </div>
+        @if($totalReturns > 0)
         <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px">
-            <span>➖ Cost of Goods Sold (Medicine Cost)</span>
+            <span>➖ Medicine Returns &amp; Refunds</span>
+            <span style="font-weight:700;color:#ef4444">-₨{{ number_format($totalReturns, 2) }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px;background:rgba(255,255,255,.04);padding-left:8px;padding-right:8px;border-radius:6px">
+            <span style="font-weight:600">💵 Net Sales Revenue</span>
+            <span style="font-weight:800;color:#34d399">₨{{ number_format($netSales, 2) }}</span>
+        </div>
+        @endif
+        <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px">
+            <span>➖ Cost of Goods Sold (Medicine Purchase Cost)</span>
             <span style="font-weight:700;color:#f87171">-₨{{ number_format($cogs, 2) }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px;background:rgba(99,102,241,.06);padding-left:8px;padding-right:8px;border-radius:6px;margin:6px 0">
-            <span style="font-weight:600;color:#818cf8">📊 Gross Profit (Sales - Cost)</span>
+            <span style="font-weight:600;color:#818cf8">📊 Gross Profit (Net Sales - Cost)</span>
             <span style="font-weight:800;color:#818cf8">₨{{ number_format($grossProfit, 2) }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px">

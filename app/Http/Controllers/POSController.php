@@ -89,11 +89,15 @@ class POSController extends Controller
                 ];
             }
 
-            $discountRate = (float)($setting->default_discount ?? 0);
-            $discount     = $subtotal * ($discountRate / 100);
-            $taxRate      = (float)($setting->tax ?? 0);
-            $taxAmount    = ($subtotal - $discount) * ($taxRate / 100);
-            $grandTotal   = max(0, $subtotal - $discount + $taxAmount);
+            if ($request->filled('discount')) {
+                $discount = max(0, (float)$request->discount);
+            } else {
+                $discountRate = (float)($setting->default_discount ?? 0);
+                $discount     = $subtotal * ($discountRate / 100);
+            }
+            $taxRate    = (float)($setting->tax ?? 0);
+            $taxAmount  = ($subtotal - $discount) * ($taxRate / 100);
+            $grandTotal = max(0, $subtotal - $discount + $taxAmount);
 
             $paidAmount = (float)$request->paid_amount;
             if ($request->payment_method === 'credit') {
@@ -134,6 +138,13 @@ class POSController extends Controller
             // Update customer credit balance if partial/unpaid
             if ($dueAmount > 0 && $request->customer_id) {
                 Customer::find($request->customer_id)->increment('credit_balance', $dueAmount);
+            }
+
+            // Update active cashier shift total sales & transactions count
+            $activeShift = \App\Models\Shift::where('user_id', auth()->id())->where('status', 'active')->first();
+            if ($activeShift) {
+                $activeShift->increment('total_sales', $grandTotal);
+                $activeShift->increment('total_transactions');
             }
 
             DB::commit();

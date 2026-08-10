@@ -87,7 +87,7 @@ class Medicine extends Model
     // Accessors
     public function getIsExpiredAttribute(): bool
     {
-        return $this->expiry_date && $this->expiry_date->isPast();
+        return $this->expiry_date && $this->expiry_date->lt(Carbon::today());
     }
 
     public function getIsLowStockAttribute(): bool

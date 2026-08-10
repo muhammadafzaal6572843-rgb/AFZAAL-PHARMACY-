@@ -26,7 +26,9 @@ class DashboardController extends Controller
         $yearStart  = Carbon::now()->startOfYear();
 
         // 1. TODAY (Daily)
-        $totalSalesToday    = Sale::whereDate('created_at', $today)->sum('grand_total');
+        $grossSalesToday    = Sale::whereDate('created_at', $today)->sum('grand_total');
+        $returnsToday       = \App\Models\SaleReturn::whereDate('created_at', $today)->sum('total_refund_amount');
+        $totalSalesToday    = max(0, $grossSalesToday - $returnsToday);
         $cogsToday          = \App\Models\SaleItem::whereHas('sale', fn($q) => $q->whereDate('created_at', $today))
             ->join('medicines', 'sale_items.medicine_id', '=', 'medicines.id')
             ->sum(\DB::raw('sale_items.quantity * medicines.purchase_price'));
@@ -35,7 +37,9 @@ class DashboardController extends Controller
         $netProfitToday     = $grossProfitToday - $expensesToday;
 
         // 2. MONTHLY
-        $totalSalesMonth    = Sale::where('created_at', '>=', $monthStart)->sum('grand_total');
+        $grossSalesMonth    = Sale::where('created_at', '>=', $monthStart)->sum('grand_total');
+        $returnsMonth       = \App\Models\SaleReturn::where('created_at', '>=', $monthStart)->sum('total_refund_amount');
+        $totalSalesMonth    = max(0, $grossSalesMonth - $returnsMonth);
         $cogsMonth          = \App\Models\SaleItem::whereHas('sale', fn($q) => $q->where('created_at', '>=', $monthStart))
             ->join('medicines', 'sale_items.medicine_id', '=', 'medicines.id')
             ->sum(\DB::raw('sale_items.quantity * medicines.purchase_price'));
@@ -44,7 +48,9 @@ class DashboardController extends Controller
         $netProfitMonth     = $grossProfitMonth - $expensesMonth;
 
         // 3. YEARLY
-        $totalSalesYear     = Sale::where('created_at', '>=', $yearStart)->sum('grand_total');
+        $grossSalesYear     = Sale::where('created_at', '>=', $yearStart)->sum('grand_total');
+        $returnsYear        = \App\Models\SaleReturn::where('created_at', '>=', $yearStart)->sum('total_refund_amount');
+        $totalSalesYear     = max(0, $grossSalesYear - $returnsYear);
         $cogsYear           = \App\Models\SaleItem::whereHas('sale', fn($q) => $q->where('created_at', '>=', $yearStart))
             ->join('medicines', 'sale_items.medicine_id', '=', 'medicines.id')
             ->sum(\DB::raw('sale_items.quantity * medicines.purchase_price'));

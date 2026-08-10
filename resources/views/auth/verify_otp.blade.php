@@ -148,6 +148,13 @@
         <h2>Verify OTP Code 🔐</h2>
         <p class="subtitle">Enter your Email and the 6-Digit OTP code provided by Super Admin to activate your account</p>
 
+        @if(session('success'))
+        <div style="background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#34d399;padding:12px 14px;border-radius:12px;font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+            <i class="fas fa-check-circle" style="font-size:16px;flex-shrink:0"></i>
+            <div>{{ session('success') }}</div>
+        </div>
+        @endif
+
         @if($errors->any())
         <div class="error-msg">
             <i class="fas fa-exclamation-circle"></i>

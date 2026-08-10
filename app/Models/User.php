@@ -30,7 +30,6 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
         ];
     }
 
@@ -47,6 +46,16 @@ class User extends Authenticatable
     public function expenses()
     {
         return $this->hasMany(Expense::class);
+    }
+
+    public function shifts()
+    {
+        return $this->hasMany(Shift::class);
+    }
+
+    public function activeShift()
+    {
+        return $this->hasOne(Shift::class)->where('status', 'active')->latestOfMany();
     }
 
     public function isActive(): bool
