@@ -21,7 +21,7 @@
                 <tr>
                     <td style="color:#a5b4fc;font-weight:600">{{ $purchase->invoice_no }}</td>
                     <td>{{ $purchase->purchase_date->format('M d, Y') }}</td>
-                    <td><span class="badge badge-info">{{ $purchase->items_count ?? '-' }}</span></td>
+                    <td><span class="badge badge-info">{{ $purchase->items_count ?? 0 }}</span></td>
                     <td style="font-weight:700">₨{{ number_format($purchase->grand_total, 2) }}</td>
                     <td>{{ $purchase->user?->name }}</td>
                     <td><a href="{{ route('purchases.show', $purchase) }}" class="btn btn-outline btn-sm">View</a></td>

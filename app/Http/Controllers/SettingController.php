@@ -10,16 +10,8 @@ class SettingController extends Controller
 {
     public function index()
     {
-        $setting = Setting::first();
-        if (!$setting) {
-            $setting = Setting::create([
-                'pharmacy_name'  => 'Afzaal Pharmacy',
-                'currency'       => 'PKR',
-                'currency_symbol'=> '₨',
-                'invoice_prefix' => 'INV',
-                'tax'            => 0,
-            ]);
-        }
+        // BUG-17 FIX: Pehle manually create karta tha — ab Setting::get() use karta hai (ek jagah logic)
+        $setting = Setting::get();
         return view('settings.index', compact('setting'));
     }
 

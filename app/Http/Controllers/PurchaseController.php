@@ -24,14 +24,17 @@ class PurchaseController extends Controller
         if ($request->filled('date_to')) {
             $query->whereDate('purchase_date', '<=', $request->date_to);
         }
-        $purchases = $query->latest()->paginate(15)->withQueryString();
+        // BUG-05 FIX: sort order purchase_date se — date filter bhi purchase_date par hai
+        // N+1 FIX: items->count() ki jagah withCount use karo
+        $purchases = $query->withCount('items')->latest('purchase_date')->paginate(15)->withQueryString();
         return view('purchases.index', compact('purchases'));
     }
 
     public function create()
     {
         $suppliers = Supplier::where('status', 'active')->orderBy('name')->get();
-        $medicines = Medicine::active()->orderBy('name')->get();
+        // FEAT-02: generic_name bhi include kiya — purchase form mein medicine select karte waqt generic name dikhe
+        $medicines = Medicine::active()->orderBy('name')->get(['id', 'name', 'generic_name', 'purchase_price', 'unit', 'quantity']);
         return view('purchases.create', compact('suppliers', 'medicines'));
     }
 
@@ -49,7 +52,9 @@ class PurchaseController extends Controller
         DB::beginTransaction();
         try {
             $setting    = \App\Models\Setting::get();
-            $invoiceNo  = $setting->invoice_prefix . '-PUR-' . strtoupper(uniqid());
+            // BUG-16 FIX: Sequential invoice number — uniqid() hata diya, ab readable hai jaise INV-PUR-20260817-0001
+            $todayPurCount = \App\Models\Purchase::whereDate('purchase_date', $request->purchase_date)->count();
+            $invoiceNo  = $setting->invoice_prefix . '-PUR-' . date('Ymd', strtotime($request->purchase_date)) . '-' . str_pad($todayPurCount + 1, 4, '0', STR_PAD_LEFT);
 
             $grandTotal = 0;
             foreach ($request->items as $item) {

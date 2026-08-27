@@ -34,9 +34,9 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $remember = $request->boolean('remember');
-
-        if (Auth::attempt($credentials, $remember)) {
+        // Mandatory Password Re-entry: Do not store long-term remember cookies
+        // Every system/browser restart forces password login for all roles
+        if (Auth::attempt($credentials, false)) {
             if (Auth::user()->status !== 'active') {
                 Auth::logout();
                 return back()->withErrors(['email' => 'Your account is pending admin approval or has been deactivated.']);
@@ -71,69 +71,32 @@ class AuthController extends Controller
 
     public function showRegister()
     {
-        if (Auth::check()) {
-            return redirect()->route('dashboard');
-        }
-        $roles = Role::whereIn('name', ['Pharmacist', 'Cashier', 'Store Manager', 'Admin'])->get();
-        return view('auth.register', compact('roles'));
+        return redirect()->route('login')->with('error', 'Public registration is disabled. Please contact Super Admin to create a new account.');
     }
 
     public function register(Request $request)
     {
-        $data = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|max:255|unique:users,email',
-            'phone'    => 'nullable|string|max:20',
-            'role'     => 'required|exists:roles,name',
-            'password' => 'required|string|min:8|confirmed',
+        return redirect()->route('login')->with('error', 'Public registration is disabled. Please contact Super Admin to create a new account.');
+    }
+
+    public function changePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required|string',
+            'password'         => 'required|string|min:8|confirmed',
         ]);
 
-        // Generate 6-digit OTP verification code
-        $otpCode = str_pad(rand(100000, 999999), 6, '0', STR_PAD_LEFT);
+        $user = Auth::user();
 
-        // 1. Create account as INACTIVE (Pending Admin Approval / OTP verification)
-        $user = User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'phone'    => $data['phone'] ?? null,
-            'password' => Hash::make($data['password']),
-            'status'   => 'inactive',
-            'otp_code' => $otpCode,
-        ]);
-
-        $user->assignRole($data['role']);
-
-        // 2. Dispatch email notification to Admin Gmail with OTP code & details
-        try {
-            $setting    = Setting::get();
-            $adminEmail = $setting->email ?: config('mail.from.address', 'admin@pharmacy.com');
-            $roleName   = $data['role'];
-
-            $mailBody = "⚠️ NEW ACCOUNT REGISTRATION REQUEST - AFZAAL PHARMACY SYSTEM\n\n"
-                      . "A new staff account registration has been submitted:\n"
-                      . "---------------------------------------------------------\n"
-                      . "Full Name:       {$user->name}\n"
-                      . "Email Address:   {$user->email}\n"
-                      . "Phone Number:    " . ($user->phone ?? 'N/A') . "\n"
-                      . "Requested Role:  {$roleName}\n"
-                      . "Verification OTP: {$otpCode}\n"
-                      . "Account Status:  INACTIVE (Pending OTP / Approval)\n"
-                      . "Submitted At:    " . now()->format('Y-m-d H:i:s') . "\n\n"
-                      . "Provide the OTP ({$otpCode}) to the user so they can activate their account at:\n"
-                      . route('verify-otp') . "\n\n"
-                      . "Or review and activate directly via Admin Dashboard:\n"
-                      . route('users.index') . "\n";
-
-            Mail::raw($mailBody, function ($message) use ($adminEmail, $user) {
-                $message->to($adminEmail)
-                        ->subject("🔔 New User OTP & Registration Notice: {$user->name} ({$user->email})");
-            });
-        } catch (\Throwable $e) {
-            Log::warning("Registration Email Notice Failed: " . $e->getMessage());
+        if (!Hash::check($request->current_password, $user->password)) {
+            return back()->withErrors(['current_password' => 'Current password does not match our records.']);
         }
 
-        return redirect()->route('verify-otp', ['email' => $user->email])
-            ->with('success', "Account registered successfully! A 6-digit verification OTP code has been sent to the Admin Gmail. Enter the OTP below to activate your account.");
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return back()->with('success', 'Your password has been updated successfully!');
     }
 
     public function showVerifyOtp(Request $request)

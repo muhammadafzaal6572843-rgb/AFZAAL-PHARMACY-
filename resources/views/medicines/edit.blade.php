@@ -29,6 +29,10 @@
                     <input type="text" name="name" class="form-control" value="{{ old('name', $medicine->name) }}" required>
                 </div>
                 <div class="form-group">
+                    <label class="form-label">Generic Formula / Salt</label>
+                    <input type="text" name="generic_name" class="form-control" placeholder="e.g. Paracetamol, Omeprazole..." value="{{ old('generic_name', $medicine->generic_name) }}">
+                </div>
+                <div class="form-group">
                     <label class="form-label">Manufacturer</label>
                     <input type="text" name="manufacturer_name" class="form-control" value="{{ old('manufacturer_name', $medicine->manufacturer_name) }}">
                 </div>
@@ -36,9 +40,15 @@
                     <label class="form-label">Barcode</label>
                     <input type="text" name="barcode" class="form-control" value="{{ old('barcode', $medicine->barcode) }}">
                 </div>
-                <div class="form-group">
-                    <label class="form-label">Batch No.</label>
-                    <input type="text" name="batch_no" class="form-control" value="{{ old('batch_no', $medicine->batch_no) }}">
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Batch No.</label>
+                        <input type="text" name="batch_no" class="form-control" value="{{ old('batch_no', $medicine->batch_no) }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">📍 Rack / Shelf Location</label>
+                        <input type="text" name="rack_number" class="form-control" placeholder="e.g. Rack A-1, Shelf 3" value="{{ old('rack_number', $medicine->rack_number) }}">
+                    </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Unit</label>

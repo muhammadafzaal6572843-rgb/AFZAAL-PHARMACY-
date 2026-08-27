@@ -22,7 +22,8 @@ class ReturnItem extends Model
         'refund_subtotal' => 'decimal:2',
     ];
 
-    public function return()
+    // M3 FIX: 'return' PHP ka reserved keyword hai — saleReturn() naam behtar hai
+    public function saleReturn()
     {
         return $this->belongsTo(SaleReturn::class, 'return_id');
     }

@@ -63,7 +63,8 @@ class SupplierController extends Controller
 
     public function purchases(Supplier $supplier)
     {
-        $purchases = $supplier->purchases()->with('user')->latest()->paginate(15);
+        // BUG-12 FIX: withCount('items') add kiya — ab items column mein number aayega, '-' nahi
+        $purchases = $supplier->purchases()->with('user')->withCount('items')->latest('purchase_date')->paginate(15);
         return view('suppliers.purchases', compact('supplier', 'purchases'));
     }
 }

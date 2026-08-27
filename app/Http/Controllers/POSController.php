@@ -16,26 +16,45 @@ class POSController extends Controller
     {
         $customers = Customer::orderBy('name')->get();
         $setting   = Setting::get();
-        return view('pos.index', compact('customers', 'setting'));
+        $fastMovingMedicines = Medicine::active()
+            ->notExpired()
+            ->where('quantity', '>', 0)
+            ->with('category')
+            ->orderByDesc('quantity')
+            ->take(12)
+            ->get(['id', 'name', 'generic_name', 'barcode', 'rack_number', 'batch_no', 'sale_price', 'quantity', 'unit', 'category_id', 'manufacturer_name']);
+        return view('pos.index', compact('customers', 'setting', 'fastMovingMedicines'));
     }
 
     /**
-     * Live search for POS - returns JSON
+     * Live search for POS - returns JSON (supports Brand, Generic Name, Barcode & Rack)
      */
     public function search(Request $request)
     {
-        $q = $request->get('q', '');
-        $medicines = Medicine::active()
+        $q = trim($request->get('q', ''));
+        $generic = trim($request->get('generic', ''));
+
+        $query = Medicine::active()
             ->notExpired()
-            ->where('quantity', '>', 0)
-            ->where(function ($query) use ($q) {
-                $query->where('name', 'like', '%' . $q . '%')
-                      ->orWhere('barcode', 'like', '%' . $q . '%')
-                      ->orWhere('manufacturer_name', 'like', '%' . $q . '%');
-            })
-            ->with('category')
-            ->take(20)
-            ->get(['id', 'name', 'barcode', 'sale_price', 'quantity', 'unit', 'category_id', 'manufacturer_name']);
+            ->where('quantity', '>', 0);
+
+        if ($generic !== '') {
+            $query->where('generic_name', 'like', '%' . $generic . '%');
+        } elseif ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', '%' . $q . '%')
+                    ->orWhere('generic_name', 'like', '%' . $q . '%')
+                    ->orWhere('barcode', 'like', '%' . $q . '%')
+                    ->orWhere('rack_number', 'like', '%' . $q . '%')
+                    ->orWhere('batch_no', 'like', '%' . $q . '%')
+                    ->orWhere('manufacturer_name', 'like', '%' . $q . '%')
+                    ->orWhere('description', 'like', '%' . $q . '%');
+            });
+        }
+
+        $medicines = $query->with('category')
+            ->take(30)
+            ->get(['id', 'name', 'generic_name', 'barcode', 'rack_number', 'batch_no', 'sale_price', 'quantity', 'unit', 'category_id', 'manufacturer_name']);
 
         return response()->json($medicines);
     }
@@ -89,14 +108,12 @@ class POSController extends Controller
                 ];
             }
 
-            if ($request->filled('discount')) {
-                $discount = max(0, (float)$request->discount);
-            } else {
-                $discountRate = (float)($setting->default_discount ?? 0);
-                $discount     = $subtotal * ($discountRate / 100);
-            }
+            // Strictly enforce Super Admin fixed default discount percentage from Settings
+            $discountRate = (float)($setting->default_discount ?? 0);
+            $discount     = round($subtotal * ($discountRate / 100));
+
             $taxRate    = (float)($setting->tax ?? 0);
-            $taxAmount  = ($subtotal - $discount) * ($taxRate / 100);
+            $taxAmount  = round(($subtotal - $discount) * ($taxRate / 100));
             $grandTotal = max(0, $subtotal - $discount + $taxAmount);
 
             $paidAmount = (float)$request->paid_amount;
@@ -105,10 +122,26 @@ class POSController extends Controller
             }
             $dueAmount = max(0, $grandTotal - $paidAmount);
 
-            $invoiceNo  = $setting->invoice_prefix . '-' . date('Ymd') . '-' . str_pad(Sale::whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT);
+            // BUG-02 FIX: Invoice number ab lock ke saath generate hota hai — race condition khatam
+            $todayCount = Sale::whereDate('created_at', today())->lockForUpdate()->count();
+            $invoiceNo  = $setting->invoice_prefix . '-' . date('Ymd') . '-' . str_pad($todayCount + 1, 4, '0', STR_PAD_LEFT);
+
+            $customerId = $request->customer_id ?: null;
+            $saleNotes  = $request->notes;
+
+            if (!$customerId && $request->filled('customer_name')) {
+                $cName = trim($request->customer_name);
+                $existingCust = Customer::where('name', $cName)->first();
+                if ($existingCust) {
+                    $customerId = $existingCust->id;
+                } else {
+                    // Do NOT auto-create a Customer record in DB; store name for receipt printing
+                    $saleNotes = $saleNotes ? ($cName . ' - ' . $saleNotes) : $cName;
+                }
+            }
 
             $sale = Sale::create([
-                'customer_id'    => $request->customer_id,
+                'customer_id'    => $customerId,
                 'user_id'        => auth()->id(),
                 'invoice_no'     => $invoiceNo,
                 'subtotal'       => $subtotal,
@@ -119,7 +152,7 @@ class POSController extends Controller
                 'due_amount'     => $dueAmount,
                 'payment_method' => $request->payment_method,
                 'status'         => $dueAmount > 0 ? 'pending' : 'completed',
-                'notes'          => $request->notes,
+                'notes'          => $saleNotes,
             ]);
 
             foreach ($itemsToProcess as $processed) {
@@ -135,9 +168,17 @@ class POSController extends Controller
                 $processed['medicine']->decrement('quantity', $processed['quantity']);
             }
 
-            // Update customer credit balance if partial/unpaid
-            if ($dueAmount > 0 && $request->customer_id) {
-                Customer::find($request->customer_id)->increment('credit_balance', $dueAmount);
+            // BUG-07 FIX: Credit limit check — customer limit se zyada uthaar nahi le sakta
+            if ($dueAmount > 0 && $customerId) {
+                $cust = Customer::find($customerId);
+                if ($cust) {
+                    $creditAvailable = max(0, $cust->credit_limit - $cust->credit_balance);
+                    if ($dueAmount > $creditAvailable) {
+                        DB::rollBack();
+                        return back()->with('error', "Customer '{$cust->name}' ka credit limit exceed ho gaya hai. Available credit: ₨ " . number_format($creditAvailable, 2) . ". Due amount: ₨ " . number_format($dueAmount, 2))->withInput();
+                    }
+                    $cust->increment('credit_balance', $dueAmount);
+                }
             }
 
             // Update active cashier shift total sales & transactions count
@@ -167,11 +208,54 @@ class POSController extends Controller
     }
 
     /**
-     * List all sales
+     * Download PDF invoice for a sale
+     */
+    public function invoicePdf(Sale $sale)
+    {
+        $sale->load(['customer', 'user', 'items.medicine']);
+        $setting = Setting::get();
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('sales.invoice_pdf', compact('sale', 'setting'))->setPaper('a4', 'portrait');
+        return $pdf->download('Invoice_' . $sale->invoice_no . '.pdf');
+    }
+
+    /**
+     * Quick Customer Store for POS Modal
+     */
+    public function quickCustomerStore(Request $request)
+    {
+        $request->validate([
+            'name'  => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20',
+        ]);
+
+        $customer = Customer::create([
+            'name'           => $request->name,
+            'phone'          => $request->phone,
+            'credit_limit'   => 5000,
+            'credit_balance' => 0,
+        ]);
+
+        return response()->json([
+            'success'  => true,
+            'customer' => $customer,
+        ]);
+    }
+
+    /**
+     * List sales (Salesman sees strictly own sales for shift closing verification, Admins see all)
      */
     public function salesIndex(Request $request)
     {
+        $user = auth()->user();
+        $isSalesman = $user->hasRole('Salesman') || (!$user->hasRole('Super Admin') && !$user->hasRole('Admin') && !$user->can('view reports'));
+
         $query = Sale::with(['customer', 'user']);
+
+        // Salesman restriction: strictly view own sales only
+        if ($isSalesman) {
+            $query->where('user_id', $user->id);
+        }
+
         if ($request->filled('search')) {
             $query->where('invoice_no', 'like', '%' . $request->search . '%');
         }
@@ -181,7 +265,31 @@ class POSController extends Controller
         if ($request->filled('date_to')) {
             $query->whereDate('created_at', '<=', $request->date_to);
         }
+
+        // Active shift sales calculation for salesman shift closing
+        $activeShift = $user->activeShift;
+        $activeShiftSalesTotal = 0;
+        $activeShiftSalesCount = 0;
+        if ($activeShift) {
+            $shiftSalesQuery = Sale::where('user_id', $user->id)
+                ->where('created_at', '>=', $activeShift->start_time);
+            $activeShiftSalesTotal = $shiftSalesQuery->sum('grand_total');
+            $activeShiftSalesCount = $shiftSalesQuery->count();
+        }
+
+        $todaySalesTotal = Sale::when($isSalesman, fn($q) => $q->where('user_id', $user->id))
+            ->whereDate('created_at', \Carbon\Carbon::today())
+            ->sum('grand_total');
+
         $sales = $query->latest()->paginate(15)->withQueryString();
-        return view('sales.index', compact('sales'));
+
+        return view('sales.index', compact(
+            'sales',
+            'isSalesman',
+            'activeShift',
+            'activeShiftSalesTotal',
+            'activeShiftSalesCount',
+            'todaySalesTotal'
+        ));
     }
 }

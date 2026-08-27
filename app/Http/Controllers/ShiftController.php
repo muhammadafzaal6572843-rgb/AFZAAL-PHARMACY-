@@ -54,22 +54,32 @@ class ShiftController extends Controller
     {
         $user = auth()->user();
 
-        $existingShift = Shift::where('user_id', $user->id)
+        // If Super Admin / Admin is starting a shift on behalf of another salesman/staff
+        $targetUserId = ($user->hasRole('Super Admin') || $user->hasRole('Admin')) && $request->filled('user_id')
+            ? $request->user_id
+            : $user->id;
+
+        $targetUser = User::find($targetUserId) ?? $user;
+
+        $existingShift = Shift::where('user_id', $targetUserId)
             ->where('status', 'active')
             ->first();
 
         if ($existingShift) {
-            return back()->with('error', 'You already have an active shift started at ' . $existingShift->start_time->format('h:i A') . '.');
+            return back()->with('error', 'Active shift already exists for ' . $targetUser->name . ' (Started at ' . $existingShift->start_time->format('h:i A') . ').');
         }
 
         $request->validate([
+            'start_time'    => 'nullable|date',
             'starting_cash' => 'nullable|numeric|min:0',
             'notes'         => 'nullable|string|max:500',
         ]);
 
+        $startTime = $request->filled('start_time') ? Carbon::parse($request->start_time) : now();
+
         Shift::create([
-            'user_id'            => $user->id,
-            'start_time'         => now(),
+            'user_id'            => $targetUserId,
+            'start_time'         => $startTime,
             'starting_cash'      => $request->input('starting_cash', 0),
             'status'             => 'active',
             'notes'              => $request->notes,
@@ -77,7 +87,7 @@ class ShiftController extends Controller
             'total_transactions' => 0,
         ]);
 
-        return back()->with('success', 'Shift started successfully at ' . now()->format('h:i A') . '!');
+        return back()->with('success', 'Salesman shift started successfully for ' . $targetUser->name . ' at ' . $startTime->format('h:i A (d M Y)') . '!');
     }
 
     public function end(Request $request)
@@ -97,26 +107,29 @@ class ShiftController extends Controller
         }
 
         $request->validate([
+            'end_time'     => 'nullable|date',
             'closing_cash' => 'nullable|numeric|min:0',
             'notes'        => 'nullable|string|max:500',
         ]);
 
+        $endTime = $request->filled('end_time') ? Carbon::parse($request->end_time) : now();
+
         // Calculate total sales & count during shift duration
         $salesQuery = Sale::where('user_id', $shift->user_id)
-            ->whereBetween('created_at', [$shift->start_time, now()]);
+            ->whereBetween('created_at', [$shift->start_time, $endTime]);
 
         $totalSales = $salesQuery->sum('grand_total');
         $totalTransactions = $salesQuery->count();
 
         $shift->update([
-            'end_time'           => now(),
+            'end_time'           => $endTime,
             'closing_cash'       => $request->input('closing_cash', 0),
             'total_sales'        => $totalSales,
             'total_transactions' => $totalTransactions,
             'status'             => 'closed',
-            'notes'              => $request->filled('notes') ? $shift->notes . "\nClosing note: " . $request->notes : $shift->notes,
+            'notes'              => $request->filled('notes') ? ($shift->notes ? $shift->notes . " | Closing: " . $request->notes : $request->notes) : $shift->notes,
         ]);
 
-        return back()->with('success', 'Shift ended successfully. Total sales during shift: ₨ ' . number_format($totalSales, 2));
+        return back()->with('success', 'Salesman shift closed successfully at ' . $endTime->format('h:i A (d M Y)') . '! Total Sales: ₨ ' . number_format($totalSales, 2));
     }
 }

@@ -38,12 +38,11 @@
                             <button class="btn btn-outline btn-sm btn-icon" onclick="editCategory({{ $cat->id }}, '{{ addslashes($cat->name) }}', '{{ addslashes($cat->description ?? '') }}')" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <form method="POST" action="{{ route('categories.destroy', $cat) }}" onsubmit="return confirm('Delete this category?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Delete">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </form>
+                            <button type="button" class="btn btn-danger btn-sm btn-icon" 
+                                onclick="confirmGlobalDelete('{{ route('categories.destroy', $cat) }}', 'Category', '{{ addslashes($cat->name) }}')" 
+                                title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>

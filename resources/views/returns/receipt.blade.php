@@ -166,7 +166,7 @@
         <tbody>
             @foreach($return->items as $item)
             <tr>
-                <td style="font-weight:600">{{ $item->medicine?->name ?? 'Medicine' }}</td>
+                <td style="font-weight:600">{{ $item->medicine?->print_name ?? $item->medicine?->name ?? 'Medicine' }}</td>
                 <td style="text-align:center;font-weight:700">{{ $item->quantity }}</td>
                 <td style="text-align:right">₨ {{ number_format($item->unit_price, 2) }}</td>
                 <td style="text-align:right;font-weight:700;color:#dc2626">₨ {{ number_format($item->refund_subtotal, 2) }}</td>

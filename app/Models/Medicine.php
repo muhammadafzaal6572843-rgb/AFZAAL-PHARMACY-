@@ -14,9 +14,11 @@ class Medicine extends Model
     protected $fillable = [
         'category_id',
         'name',
+        'generic_name',
         'manufacturer_name',
         'barcode',
         'batch_no',
+        'rack_number',
         'unit',
         'purchase_price',
         'sale_price',
@@ -108,5 +110,20 @@ class Medicine extends Model
         if ($this->expiry_date->isPast()) return 'expired';
         if ($this->expiry_date->lte(Carbon::today()->addDays(30))) return 'expiring_soon';
         return 'good';
+    }
+
+    /**
+     * Clean medicine name for printing receipts/invoices.
+     * Keeps medicine name & strength/power (e.g. Panadol 500mg, Risek 20mg Capsule)
+     * and removes packaging details like (Strip of 10), (Box of 5), (Pack of 10), (Bottle of 30), etc.
+     */
+    public function getPrintNameAttribute(): string
+    {
+        $name = $this->name ?? '';
+        // Remove packaging parenthesis like (Strip of 10), (Box of 10), (Pack of 10), (Bottle of 30), etc.
+        $clean = preg_replace('/\s*\((?:strip|strips|pack|packs|box|boxes|bottle|bottles|tab|tabs|tablets|cap|caps|capsules|blister|vial|ampoule|pcs|pieces)?\s*(?:of)?\s*\d*\s*(?:strip|strips|pack|packs|box|boxes|bottle|bottles|tab|tabs|tablets|cap|caps|capsules|pcs|pieces)?\)/i', '', $name);
+        // Also remove notes like (Old Stock), (New Stock)
+        $clean = preg_replace('/\s*\((?:old\s+stock|new\s+stock)\)/i', '', $clean);
+        return trim($clean ?: $name);
     }
 }

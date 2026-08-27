@@ -29,11 +29,26 @@
 <!-- Search/Filter -->
 <div class="card" style="margin-bottom:20px">
     <form method="GET" style="display:flex;gap:12px;flex-wrap:wrap">
-        <div class="search-bar" style="flex:2">
+        <div class="search-bar" style="flex:2;min-width:200px">
             <i class="fas fa-search"></i>
-            <input type="text" name="search" class="form-control" placeholder="Search by name, barcode, manufacturer..." value="{{ request('search') }}">
+            <input type="text" name="search" class="form-control" placeholder="Search by name, barcode, rack, manufacturer..." value="{{ request('search') }}">
         </div>
-        <select name="category" class="form-control" style="flex:1;min-width:180px">
+        {{-- FEAT-01: Generic Medicine Search — naya dedicated search box --}}
+        <div class="search-bar" style="flex:2;min-width:200px">
+            <i class="fas fa-flask"></i>
+            <input type="text" name="generic" class="form-control"
+                   placeholder="🧪 Generic name se search karo (e.g. Paracetamol, Omeprazole)..."
+                   value="{{ request('generic') }}"
+                   style="padding-left:40px">
+        </div>
+        <div class="search-bar" style="flex:1.2;min-width:140px">
+            <i class="fas fa-map-marker-alt"></i>
+            <input type="text" name="rack" class="form-control"
+                   placeholder="📍 Rack se filter..."
+                   value="{{ request('rack') }}"
+                   style="padding-left:36px">
+        </div>
+        <select name="category" class="form-control" style="flex:1;min-width:160px">
             <option value="">All Categories</option>
             @foreach($categories as $cat)
             <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
@@ -55,6 +70,7 @@
                     <th>Category</th>
                     <th>Barcode</th>
                     <th>Batch No.</th>
+                    <th>📍 Rack / Shelf</th>
                     <th>Stock</th>
                     <th>Purchase Price</th>
                     <th>Sale Price</th>
@@ -69,6 +85,9 @@
                     <td style="color:var(--text-muted)">{{ $loop->iteration }}</td>
                     <td>
                         <div style="font-weight:600">{{ $med->name }}</div>
+                        @if($med->generic_name)
+                        <div style="font-size:11.5px;color:var(--primary-light);font-weight:500">🧪 {{ $med->generic_name }}</div>
+                        @endif
                         @if($med->manufacturer_name)
                         <div style="font-size:11px;color:var(--text-muted)">{{ $med->manufacturer_name }}</div>
                         @endif
@@ -83,6 +102,15 @@
                         @if($med->batch_no)
                         <span class="badge badge-secondary" style="font-family:monospace;font-size:11px">{{ $med->batch_no }}</span>
                         @else <span style="color:var(--text-muted)">-</span> @endif
+                    </td>
+                    <td>
+                        @if($med->rack_number)
+                        <span class="badge badge-primary" style="background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);color:#a5b4fc;font-weight:700;font-size:11.5px">
+                            📍 {{ $med->rack_number }}
+                        </span>
+                        @else
+                        <span style="color:var(--text-muted);font-size:12px">-</span>
+                        @endif
                     </td>
                     <td>
                         @if($med->quantity == 0)
@@ -114,18 +142,17 @@
                             <a href="{{ route('medicines.edit', $med) }}" class="btn btn-outline btn-sm btn-icon" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
-                            <form method="POST" action="{{ route('medicines.destroy', $med) }}" onsubmit="return confirm('Delete this medicine?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Delete">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </form>
+                            <button type="button" class="btn btn-danger btn-sm btn-icon" 
+                                onclick="confirmGlobalDelete('{{ route('medicines.destroy', $med) }}', 'Medicine', '{{ addslashes($med->name) }}')" 
+                                title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="10">
+                    <td colspan="12">
                         <div class="empty-state">
                             <i class="fas fa-pills"></i>
                             <h3>No Medicines Found</h3>

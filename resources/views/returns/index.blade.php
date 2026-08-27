@@ -12,7 +12,10 @@
         </p>
     </div>
 
-    <div>
+    <div style="display:flex;gap:10px">
+        <a href="{{ route('returns.pdf', request()->all()) }}" target="_blank" class="btn btn-danger" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;font-weight:700;background:#ef4444;color:#fff;border:none">
+            <i class="fas fa-file-pdf"></i> Export Returns PDF
+        </a>
         <a href="{{ route('returns.create') }}" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;font-weight:700">
             <i class="fas fa-plus-circle"></i> New Medicine Return
         </a>
@@ -138,7 +141,7 @@
 
     @if($returns->hasPages())
     <div style="padding:16px">
-        {{ $returns->links() }}
+        {{ $returns->links('vendor.pagination.custom') }}
     </div>
     @endif
 </div>

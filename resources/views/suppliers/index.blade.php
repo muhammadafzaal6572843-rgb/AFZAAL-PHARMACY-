@@ -63,10 +63,11 @@
                             <a href="{{ route('suppliers.purchases', $sup) }}" class="btn btn-outline btn-sm btn-icon" title="View Purchases">
                                 <i class="fas fa-truck"></i>
                             </a>
-                            <form method="POST" action="{{ route('suppliers.destroy', $sup) }}" onsubmit="return confirm('Delete this supplier?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm btn-icon"><i class="fas fa-trash"></i></button>
-                            </form>
+                            <button type="button" class="btn btn-danger btn-sm btn-icon" 
+                                onclick="confirmGlobalDelete('{{ route('suppliers.destroy', $sup) }}', 'Supplier', '{{ addslashes($sup->name) }}')" 
+                                title="Delete Supplier">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>

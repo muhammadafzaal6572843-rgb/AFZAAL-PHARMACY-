@@ -227,6 +227,9 @@
         <span>{{ $sale->created_at->format('M d, Y · h:i A') }}</span>
     </div>
     <div class="actions">
+        <a href="{{ route('pos.invoice.pdf', $sale) }}" target="_blank" class="s-btn" style="background:linear-gradient(135deg, #ef4444, #dc2626);color:#fff;">
+            <i class="fas fa-file-pdf"></i> 📄 Download PDF
+        </a>
         <a href="{{ route('pos.index') }}" class="s-btn s-btn-new" id="btnNextSale">
             <i class="fas fa-plus-circle"></i> ⚡ Start Next Sale (POS)
         </a>
@@ -279,14 +282,14 @@
                         @if($sale->customer->address)📍 {{ $sale->customer->address }}@endif
                     </div>
                 @else
-                    <div class="info-card-title">Walk-in Customer</div>
+                    <div class="info-card-title">{{ $sale->notes ? $sale->notes : 'Walk-in Customer' }}</div>
                     <div class="info-card-sub">Counter Retail Sale</div>
                 @endif
             </div>
 
             <div class="info-card-box">
-                <div class="info-card-label"><i class="fas fa-id-badge"></i> Cashier & Payment</div>
-                <div class="info-card-title">Served by: {{ $sale->user?->name ?? 'Pharmacist' }}</div>
+                <div class="info-card-label"><i class="fas fa-id-badge"></i> Salesman & Payment</div>
+                <div class="info-card-title">Served by: {{ $sale->user?->name ?? 'Salesman' }}</div>
                 <div class="info-card-sub">
                     Payment Method: <strong>{{ strtoupper($sale->payment_method) }}</strong><br>
                     Transaction Time: {{ $sale->created_at->format('h:i:s A') }}
@@ -313,7 +316,7 @@
                     <tr>
                         <td style="color:#94a3b8;font-weight:600">{{ $idx + 1 }}</td>
                         <td>
-                            <div class="med-name">{{ $item->medicine?->name ?? 'Medicine Item' }}</div>
+                            <div class="med-name">{{ $item->medicine?->print_name ?? $item->medicine?->name ?? 'Medicine Item' }}</div>
                             @if($item->medicine?->manufacturer_name)
                             <div class="med-sub">{{ $item->medicine->manufacturer_name }}</div>
                             @endif
@@ -404,72 +407,116 @@
 <div class="thermal-print-wrapper">
     <div class="t-center">
         @if($setting->logo)
-        <img src="{{ asset('storage/' . $setting->logo) }}" alt="Logo" style="max-height:42px;max-width:140px;object-fit:contain;margin-bottom:4px;display:block;margin-left:auto;margin-right:auto">
+        <img src="{{ asset('storage/' . $setting->logo) }}" alt="Logo" style="max-height:40px;max-width:130px;object-fit:contain;margin-bottom:4px;display:block;margin-left:auto;margin-right:auto">
         @endif
-        <div class="t-title">{{ $setting->pharmacy_name }}</div>
-        @if($setting->address)<div class="t-sub">{{ $setting->address }}</div>@endif
-        @if($setting->phone)<div class="t-sub">Ph: {{ $setting->phone }}</div>@endif
-        <div class="t-sub">DRAP Reg / Licensed Pharmacy</div>
+        <div class="t-title" style="font-size:11pt;letter-spacing:1px;font-weight:bold">PURCHASE SLIP</div>
+        <div class="t-title" style="font-size:12pt;margin:2px 0;font-weight:bold">{{ strtoupper($setting->pharmacy_name) }}</div>
+        @if($setting->address)<div class="t-sub">{{ strtoupper($setting->address) }}</div>@endif
+        @if($setting->phone)<div class="t-sub"># {{ $setting->phone }}</div>@endif
     </div>
 
-    <div class="t-dline"></div>
-
-    <div class="t-row"><span class="t-bold">Inv #</span><span>{{ $sale->invoice_no }}</span></div>
-    <div class="t-row"><span class="t-bold">Date</span><span>{{ $sale->created_at->format('d/m/Y h:i A') }}</span></div>
-    <div class="t-row"><span class="t-bold">Cashier</span><span>{{ $sale->user?->name ?? 'Staff' }}</span></div>
-    <div class="t-row"><span class="t-bold">Customer</span><span>{{ $sale->customer?->name ?? 'Walk-in' }}</span></div>
-    <div class="t-row"><span class="t-bold">Payment</span><span>{{ strtoupper($sale->payment_method) }}</span></div>
-
-    <div class="t-line"></div>
-    <div class="t-center t-bold" style="font-size:9pt">PURCHASED MEDICINES</div>
     <div class="t-line"></div>
 
-    @foreach($sale->items as $idx => $item)
-    <div class="t-item-title">{{ $idx + 1 }}. {{ $item->medicine?->name }}</div>
-    <div class="t-item-sub">
-        <span>
-            {{ $item->quantity }} {{ $item->medicine?->unit }} × {{ number_format($item->sale_price, 2) }}
-            @if($item->medicine?->batch_no) (B:{{ $item->medicine->batch_no }}) @endif
-        </span>
-        <span class="t-bold">₨{{ number_format($item->subtotal, 2) }}</span>
-    </div>
-    @endforeach
+    <div class="t-row"><span class="t-bold">INV #: {{ $sale->invoice_no }}</span><span>DATED: {{ $sale->created_at->format('d-m-Y H:i:s') }}</span></div>
+    <div class="t-row"><span class="t-bold">Mr./Miss : {{ strtoupper($sale->customer?->name ?? ($sale->notes ? $sale->notes : 'WALK-IN CUSTOMER')) }}</span></div>
+    <div class="t-row"><span>Employee : {{ strtoupper($sale->user?->name ?? 'CASHIER') }}</span><span class="t-bold">{{ strtoupper($sale->payment_method) }}</span></div>
 
     <div class="t-line"></div>
 
-    <div class="t-row"><span>Subtotal</span><span>₨{{ number_format($sale->subtotal, 2) }}</span></div>
-    @if($sale->discount > 0)
-    <div class="t-row"><span>Discount</span><span>-₨{{ number_format($sale->discount, 2) }}</span></div>
-    @endif
-    @if($sale->tax > 0)
-    <div class="t-row"><span>Tax</span><span>₨{{ number_format($sale->tax, 2) }}</span></div>
-    @endif
+    {{-- Professional Thermal Table Headers: Sr. ITEM UNITS RATE NET --}}
+    <table style="width:100%;font-size:8.5pt;border-collapse:collapse;margin:3px 0">
+        <thead>
+            <tr style="border-bottom:1px dashed #000">
+                <th style="text-align:left;width:8%;padding-bottom:3px">Sr.</th>
+                <th style="text-align:left;width:44%;padding-bottom:3px">ITEM</th>
+                <th style="text-align:center;width:14%;padding-bottom:3px">UNITS</th>
+                <th style="text-align:right;width:17%;padding-bottom:3px">RATE</th>
+                <th style="text-align:right;width:17%;padding-bottom:3px">NET</th>
+            </tr>
+        </thead>
+        <tbody>
+            @php $totalQty = 0; @endphp
+            @foreach($sale->items as $idx => $item)
+            @php $totalQty += $item->quantity; @endphp
+            <tr>
+                <td style="vertical-align:top;padding:2px 0">{{ $idx + 1 }}</td>
+                <td style="vertical-align:top;padding:2px 0;font-weight:bold">
+                    {{ $item->medicine?->print_name ?? $item->medicine?->name }}
+                </td>
+                <td style="vertical-align:top;text-align:center;padding:2px 0">{{ $item->quantity }}</td>
+                <td style="vertical-align:top;text-align:right;padding:2px 0">{{ number_format($item->sale_price, 2) }}</td>
+                <td style="vertical-align:top;text-align:right;font-weight:bold;padding:2px 0">{{ number_format($item->subtotal, 2) }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
 
-    <div class="t-dline"></div>
+    <div class="t-line"></div>
 
-    <div class="t-row-lg">
+    <div class="t-row t-bold" style="font-size:9.5pt">
         <span>TOTAL</span>
+        <span>{{ $totalQty }} UNITS</span>
         <span>₨{{ number_format($sale->grand_total, 2) }}</span>
     </div>
-    <div class="t-row t-bold"><span>PAID</span><span>₨{{ number_format($sale->paid_amount, 2) }}</span></div>
 
-    @if($sale->paid_amount > $sale->grand_total)
-    <div class="t-box t-center">
-        <span class="t-bold">*** CHANGE RETURN: ₨{{ number_format($sale->paid_amount - $sale->grand_total, 2) }} ***</span>
+    <div class="t-row" style="font-size:8.5pt;margin-top:2px">
+        <span>By: {{ strtoupper($sale->user?->name ?? 'CASHIER') }}</span>
+    </div>
+
+    @if($sale->discount > 0)
+    <div class="t-row" style="font-size:8.5pt;margin-top:2px">
+        <span>YOU SAVED:</span>
+        <span class="t-bold">₨{{ number_format($sale->discount, 2) }}</span>
     </div>
     @endif
 
-    @if($sale->due_amount > 0)
-    <div class="t-box t-center">
-        <span class="t-bold">*** BALANCE DUE: ₨{{ number_format($sale->due_amount, 2) }} ***</span>
+    <div class="t-row-lg" style="font-size:11.5pt;margin-top:4px;border-top:1px dashed #000;padding-top:3px">
+        <span>PRICE TOTAL:</span>
+        <span>₨{{ number_format($sale->grand_total, 2) }}</span>
     </div>
+
+    @if($sale->paid_amount > 0)
+    <div class="t-row" style="font-size:8.5pt"><span>PAID AMOUNT:</span><span>₨{{ number_format($sale->paid_amount, 2) }}</span></div>
+    @endif
+    @if($sale->paid_amount > $sale->grand_total)
+    <div class="t-row t-bold" style="font-size:8.5pt"><span>CHANGE RETURNED:</span><span>₨{{ number_format($sale->paid_amount - $sale->grand_total, 2) }}</span></div>
+    @endif
+    @if($sale->due_amount > 0)
+    <div class="t-row t-bold" style="font-size:9pt;margin-top:2px"><span>BALANCE DUE:</span><span>₨{{ number_format($sale->due_amount, 2) }}</span></div>
+    @endif
+
+    @if($sale->customer && ($sale->payment_method === 'credit' || $sale->due_amount > 0 || $sale->customer->credit_balance > 0))
+    @php
+        $cust = $sale->customer;
+        $prevBal = max(0, $cust->credit_balance - $sale->due_amount);
+        $currDue = $sale->due_amount;
+        $newBal  = $cust->credit_balance;
+        $limit   = $cust->credit_limit;
+    @endphp
+    <div class="t-line"></div>
+    <div class="t-center t-bold" style="font-size:8.5pt">*** UDHAAR / CREDIT STATEMENT ***</div>
+    <div class="t-row" style="font-size:8.5pt"><span>Credit Limit:</span><span>₨ {{ number_format($limit, 2) }}</span></div>
+    <div class="t-row" style="font-size:8.5pt"><span>Previous Udhaar:</span><span>₨ {{ number_format($prevBal, 2) }}</span></div>
+    <div class="t-row" style="font-size:8.5pt"><span>This Bill (Credit):</span><span>₨ {{ number_format($currDue, 2) }}</span></div>
+    <div class="t-row t-bold" style="font-size:9pt;border-top:1px dashed #000;padding-top:2px"><span>New Total Udhaar:</span><span>₨ {{ number_format($newBal, 2) }}</span></div>
+
+    @if($limit > 0 && $newBal > $limit)
+    <div class="t-box t-center" style="border:1.5px solid #000;margin-top:4px">
+        <span class="t-bold" style="font-size:8.5pt">⚠️ CREDIT LIMIT EXCEEDED BY ₨ {{ number_format($newBal - $limit, 0) }}</span>
+    </div>
+    @endif
     @endif
 
     <div class="t-line"></div>
-    <div class="t-center t-sub" style="margin-top:6px">
-        <div class="t-bold">THANK YOU FOR YOUR VISIT!</div>
-        <div>Get well soon!</div>
-        <div style="font-size:7.5pt;margin-top:4px">No refund without invoice / Cold items non-returnable</div>
+
+    <div style="font-size:7.5pt;line-height:1.3;margin-top:6px">
+        <div>1 You can return within 15 days.</div>
+        <div>2 Come with invoice to return the item.</div>
+        <div>3 Expired medicine will not be returned.</div>
+        <div>4 Count the change and Items at counter.</div>
+        <div>5 Fridge and Disposable items are not returnable.</div>
+        <div>6 Pay at counter and Pick the Medicine.</div>
+        <div>7 Due to fluctuation in purchase prices we need to update retail price daily.</div>
     </div>
 </div>
 

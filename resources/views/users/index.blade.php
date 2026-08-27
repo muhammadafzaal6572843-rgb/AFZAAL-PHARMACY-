@@ -76,10 +76,11 @@
                                 </button>
                             </form>
                             @if($user->id !== auth()->id())
-                            <form method="POST" action="{{ route('users.destroy', $user) }}" onsubmit="return confirm('Delete this user?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm btn-icon"><i class="fas fa-trash"></i></button>
-                            </form>
+                            <button type="button" class="btn btn-danger btn-sm btn-icon" 
+                                onclick="confirmGlobalDelete('{{ route('users.destroy', $user) }}', 'User', '{{ addslashes($user->name) }}')" 
+                                title="Delete User">
+                                <i class="fas fa-trash"></i>
+                            </button>
                             @endif
                         </div>
                     </td>

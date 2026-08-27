@@ -58,6 +58,12 @@ class User extends Authenticatable
         return $this->hasOne(Shift::class)->where('status', 'active')->latestOfMany();
     }
 
+    // Query scope — User::active()->get()
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'active';

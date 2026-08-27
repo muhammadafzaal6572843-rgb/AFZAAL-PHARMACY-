@@ -80,7 +80,9 @@ class ReturnController extends Controller
             }
 
             $setting  = Setting::get();
-            $returnNo = 'RET-' . date('Ymd') . '-' . str_pad(SaleReturn::whereDate('created_at', Carbon::today())->count() + 1, 4, '0', STR_PAD_LEFT);
+            // BUG-03 FIX: Return number lock ke saath — duplicate return_no nahi banega
+            $todayReturnCount = SaleReturn::whereDate('created_at', Carbon::today())->lockForUpdate()->count();
+            $returnNo = 'RET-' . date('Ymd') . '-' . str_pad($todayReturnCount + 1, 4, '0', STR_PAD_LEFT);
 
             $totalRefundAmount = 0;
             $itemsToProcess    = [];
@@ -123,6 +125,17 @@ class ReturnController extends Controller
                 return back()->with('error', 'Please select at least one medicine item to return.');
             }
 
+            // Round refund amount to nearest Rupee
+            $totalRefundAmount = round($totalRefundAmount);
+
+            // Strict Validation: Ensure total accumulated refunds do not exceed original sale invoice amount
+            $previousRefundsTotal = SaleReturn::where('sale_id', $sale->id)->sum('total_refund_amount');
+            if (($previousRefundsTotal + $totalRefundAmount) > $sale->grand_total) {
+                $maxRefundable = max(0, $sale->grand_total - $previousRefundsTotal);
+                DB::rollBack();
+                return back()->with('error', "Total refund amount cannot exceed original sale invoice amount (₨ " . number_format($sale->grand_total, 2) . "). Maximum refundable remaining: ₨ " . number_format($maxRefundable, 2));
+            }
+
             // Create Return Record
             $saleReturn = SaleReturn::create([
                 'return_no'           => $returnNo,
@@ -132,6 +145,15 @@ class ReturnController extends Controller
                 'total_refund_amount' => $totalRefundAmount,
                 'refund_method'       => $request->refund_method,
                 'reason'              => $request->reason,
+            ]);
+
+            // Create Notification Alert for Admin
+            \App\Models\SystemNotification::create([
+                'type'    => 'return',
+                'title'   => '⚠️ Medicine Return Alert (' . $returnNo . ')',
+                'message' => 'Return ' . $returnNo . ' worth ₨ ' . number_format($totalRefundAmount, 2) . ' was processed by ' . (auth()->user()->name ?? 'Staff') . '.',
+                'link'    => route('returns.show', $saleReturn->id),
+                'is_read' => false,
             ]);
 
             // Create Return Items and Restore Medicine Stock
@@ -148,11 +170,21 @@ class ReturnController extends Controller
                 Medicine::where('id', $processed['medicine_id'])->increment('quantity', $processed['quantity']);
             }
 
-            // Customer Credit balance adjustment if credit refund
+            // BUG-08 FIX: Credit refund — ab zero balance par bhi kaam karta hai
+            // Pehle outstanding due khatam karo, baaki credit balance se ghataao
             if ($request->refund_method === 'credit' && $sale->customer_id) {
                 $customer = Customer::find($sale->customer_id);
-                if ($customer && $customer->credit_balance > 0) {
-                    $customer->decrement('credit_balance', min($customer->credit_balance, $totalRefundAmount));
+                if ($customer) {
+                    // Pehle outstanding credit balance se ghataao (agar hai toh)
+                    $deductFromBalance = min($customer->credit_balance, $totalRefundAmount);
+                    if ($deductFromBalance > 0) {
+                        $customer->decrement('credit_balance', $deductFromBalance);
+                    }
+                    // Baaki refund amount ko credit_limit mein add karo (future purchases mein use hoga)
+                    $remainingCredit = $totalRefundAmount - $deductFromBalance;
+                    if ($remainingCredit > 0) {
+                        $customer->increment('credit_limit', $remainingCredit);
+                    }
                 }
             }
 
@@ -176,5 +208,37 @@ class ReturnController extends Controller
         $return->load(['sale', 'customer', 'user', 'items.medicine']);
         $setting = Setting::get();
         return view('returns.receipt', compact('return', 'setting'));
+    }
+
+    public function pdf(Request $request)
+    {
+        $query = SaleReturn::with(['sale', 'customer', 'user', 'items.medicine']);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('return_no', 'like', "%{$search}%")
+                  ->orWhereHas('sale', fn($sq) => $sq->where('invoice_no', 'like', "%{$search}%"))
+                  ->orWhereHas('customer', fn($cq) => $cq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('refund_method')) {
+            $query->where('refund_method', $request->refund_method);
+        }
+
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        $returns = $query->latest()->get();
+        $setting = Setting::get();
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('returns.pdf', compact('returns', 'setting'))->setPaper('a4', 'portrait');
+        return $pdf->download('Medicine_Returns_Report_' . date('Y-m-d') . '.pdf');
     }
 }

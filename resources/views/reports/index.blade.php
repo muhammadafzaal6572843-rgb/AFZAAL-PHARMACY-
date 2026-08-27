@@ -19,7 +19,12 @@
         <h2>Reports & Analytics</h2>
         <p>Business performance and financial overview</p>
     </div>
-    <button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> Print</button>
+    <div style="display:flex;gap:10px">
+        <a href="{{ route('reports.pdf', request()->all()) }}" target="_blank" class="btn btn-danger" style="background:#ef4444;color:#fff;border:none">
+            <i class="fas fa-file-pdf"></i> Download PDF
+        </a>
+        <button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> Print</button>
+    </div>
 </div>
 
 <!-- Date Filter & Quick Presets -->
@@ -61,7 +66,7 @@
 
 <!-- Report Tabs -->
 <div class="report-nav">
-    <a href="{{ route('reports.index', array_merge(request()->all(), ['type'=>'summary'])) }}" class="report-tab {{ $reportType == 'summary' ? 'active' : '' }}"><i class="fas fa-chart-bar"></i> Summary</a>
+    <a href="{{ route('reports.index', array_merge(request()->all(), ['type'=>'summary'])) }}" class="report-tab {{ $reportType == 'summary' ? 'active' : '' }}"><i class="fas fa-chart-line"></i> Profit & Loss (Summary)</a>
     <a href="{{ route('reports.index', array_merge(request()->all(), ['type'=>'sales'])) }}"   class="report-tab {{ $reportType == 'sales'   ? 'active' : '' }}"><i class="fas fa-shopping-cart"></i> Sales</a>
     <a href="{{ route('reports.index', array_merge(request()->all(), ['type'=>'purchases'])) }}" class="report-tab {{ $reportType == 'purchases' ? 'active' : '' }}"><i class="fas fa-truck"></i> Purchases</a>
     <a href="{{ route('reports.index', array_merge(request()->all(), ['type'=>'expenses'])) }}"  class="report-tab {{ $reportType == 'expenses'  ? 'active' : '' }}"><i class="fas fa-wallet"></i> Expenses</a>
@@ -142,7 +147,7 @@
     <div class="card-header"><h3 class="card-title">Sales Transactions</h3></div>
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Invoice</th><th>Customer</th><th>Cashier</th><th>Total</th><th>Paid</th><th>Due</th><th>Method</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+            <thead><tr><th>Invoice</th><th>Customer</th><th>Salesman</th><th>Total</th><th>Paid</th><th>Due</th><th>Method</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
             <tbody>
                 @forelse($sales as $sale)
                 <tr>
@@ -220,11 +225,23 @@
     <div class="card-header"><h3 class="card-title">Stock Report</h3></div>
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Reorder Level</th><th>Purchase Price</th><th>Sale Price</th><th>Stock Value</th><th>Status</th></tr></thead>
+            <thead><tr><th>Medicine</th><th>📍 Rack</th><th>Category</th><th>Stock</th><th>Reorder Level</th><th>Purchase Price</th><th>Sale Price</th><th>Stock Value</th><th>Status</th></tr></thead>
             <tbody>
                 @forelse($stockReport as $med)
                 <tr>
-                    <td style="font-weight:600">{{ $med->name }}</td>
+                    <td>
+                        <div style="font-weight:600">{{ $med->name }}</div>
+                        @if($med->generic_name)
+                        <div style="font-size:11px;color:var(--primary-light);font-weight:500">🧪 {{ $med->generic_name }}</div>
+                        @endif
+                    </td>
+                    <td>
+                        @if($med->rack_number)
+                        <span class="badge badge-primary" style="background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);color:#a5b4fc;font-size:11px;font-weight:700">📍 {{ $med->rack_number }}</span>
+                        @else
+                        <span style="color:var(--text-muted);font-size:12px">-</span>
+                        @endif
+                    </td>
                     <td>{{ $med->category?->name }}</td>
                     <td>{{ $med->quantity }} {{ $med->unit }}</td>
                     <td style="color:var(--text-muted)">{{ $med->reorder_level }}</td>
@@ -242,7 +259,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="8"><div class="empty-state"><i class="fas fa-boxes"></i><h3>No Medicines</h3></div></td></tr>
+                <tr><td colspan="9"><div class="empty-state"><i class="fas fa-boxes"></i><h3>No Medicines</h3></div></td></tr>
                 @endforelse
             </tbody>
         </table>

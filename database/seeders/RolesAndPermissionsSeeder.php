@@ -40,6 +40,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'view settings', 'edit settings',
             // Users
             'view users', 'create users', 'edit users', 'delete users',
+            // Employees & Payroll
+            'view employees', 'create employees', 'edit employees', 'delete employees', 'manage payroll',
         ];
 
         foreach ($permissions as $perm) {
@@ -61,6 +63,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'view sales', 'create sales', 'access pos',
             'view returns', 'process returns',
             'view expenses', 'create expenses', 'edit expenses',
+            'view employees', 'create employees', 'edit employees', 'manage payroll',
             'view reports',
         ]);
 
@@ -75,10 +78,11 @@ class RolesAndPermissionsSeeder extends Seeder
             'view reports',
         ]);
 
-        $cashier = Role::firstOrCreate(['name' => 'Cashier']);
-        $cashier->syncPermissions([
+        $salesman = Role::firstOrCreate(['name' => 'Salesman']);
+        $salesman->syncPermissions([
             'access pos',
             'create sales',
+            'view sales',
             'view returns',
             'process returns',
         ]);
@@ -99,7 +103,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['email' => 'admin@pharmacy.com'],
             [
                 'name'     => 'Super Admin',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('Afzaal@786'),
                 'phone'    => '+92-300-1234567',
                 'status'   => 'active',
             ]
@@ -110,29 +114,29 @@ class RolesAndPermissionsSeeder extends Seeder
             ['email' => 'pharmacist@pharmacy.com'],
             [
                 'name'     => 'Dr. Ahmed Pharmacist',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('Afzaal@786'),
                 'phone'    => '+92-301-2345678',
                 'status'   => 'active',
             ]
         );
         $pharmacistUser->assignRole('Pharmacist');
 
-        $cashierUser = User::firstOrCreate(
-            ['email' => 'cashier@pharmacy.com'],
+        $salesmanUser = User::firstOrCreate(
+            ['email' => 'salesman@pharmacy.com'],
             [
-                'name'     => 'Ali Cashier',
-                'password' => Hash::make('password'),
+                'name'     => 'Ali Salesman',
+                'password' => Hash::make('Afzaal@786'),
                 'phone'    => '+92-302-3456789',
                 'status'   => 'active',
             ]
         );
-        $cashierUser->assignRole('Cashier');
+        $salesmanUser->assignRole('Salesman');
 
         $managerUser = User::firstOrCreate(
             ['email' => 'manager@pharmacy.com'],
             [
                 'name'     => 'Usman Manager',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('Afzaal@786'),
                 'phone'    => '+92-303-4567890',
                 'status'   => 'active',
             ]

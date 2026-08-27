@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -66,6 +66,8 @@
         --scrollbar:  #e2e8f0;
         --scrollbar-thumb: #cbd5e1;
     }
+
+
 
     /* ============================
        BASE RESET
@@ -562,8 +564,20 @@
     }
     .modal-lg { max-width: 800px; }
     @keyframes modalIn {
-        from { opacity: 0; transform: scale(.95) translateY(16px); }
+        from { opacity: 0; transform: scale(.9) translateY(20px); }
         to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes pulseDanger {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+        70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    @keyframes shakeIcon {
+        0%, 100% { transform: rotate(0deg); }
+        20% { transform: rotate(-8deg); }
+        40% { transform: rotate(8deg); }
+        60% { transform: rotate(-4deg); }
+        80% { transform: rotate(4deg); }
     }
     .modal-header {
         padding: 20px 24px 16px;
@@ -587,6 +601,13 @@
     /* ============================
        PAGINATION
        ============================ */
+    svg { max-width: 100%; }
+    .pagination svg, nav svg, svg.w-5, svg.h-5 {
+        width: 16px !important;
+        height: 16px !important;
+        max-width: 16px !important;
+        max-height: 16px !important;
+    }
     .pagination { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     .pagination a, .pagination span {
         min-width: 36px; height: 36px;
@@ -767,6 +788,244 @@
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
     }
+
+    /* =========================================================================
+       3D ANIMATED GLASSMORPHIC MODAL & TOAST SYSTEM
+       ========================================================================= */
+    .modal-3d-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(10, 15, 29, 0.78);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s ease-out;
+    }
+    .modal-3d-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .modal-3d-wrapper {
+        perspective: 1200px;
+        padding: 20px;
+        width: 100%;
+        max-width: 440px;
+    }
+
+    .modal-3d-card {
+        position: relative;
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.15);
+        border-radius: 26px;
+        padding: 34px 26px 26px 26px;
+        text-align: center;
+        box-shadow:
+            0 30px 70px -15px rgba(0, 0, 0, 0.8),
+            0 15px 35px -10px var(--modal-glow, rgba(99, 102, 241, 0.4)),
+            inset 0 1px 1px rgba(255, 255, 255, 0.25),
+            inset 0 -1px 1px rgba(0, 0, 0, 0.4);
+        transform-style: preserve-3d;
+        transform: translate3d(0, 40px, -60px) rotateX(-20deg) scale(0.85);
+        opacity: 0;
+        transition: transform .4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .3s ease-out;
+        overflow: hidden;
+    }
+
+    .modal-3d-overlay.active .modal-3d-card {
+        transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+        opacity: 1;
+    }
+
+    .modal-3d-glow {
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at 50% 30%, var(--modal-glow, rgba(99, 102, 241, 0.18)), transparent 65%);
+        pointer-events: none;
+        z-index: 0;
+        animation: rotateGlow3D 10s linear infinite;
+    }
+
+    @keyframes rotateGlow3D {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .modal-3d-icon-container {
+        position: relative;
+        width: 82px;
+        height: 82px;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-style: preserve-3d;
+    }
+
+    .modal-3d-halo {
+        position: absolute;
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        border: 2px dashed var(--modal-accent, #6366f1);
+        opacity: 0.45;
+        animation: spinHalo3D 8s linear infinite;
+    }
+    @keyframes spinHalo3D {
+        0% { transform: rotate(0deg) scale(0.95); }
+        50% { transform: rotate(180deg) scale(1.05); }
+        100% { transform: rotate(360deg) scale(0.95); }
+    }
+
+    .modal-3d-icon-badge {
+        position: relative;
+        width: 72px;
+        height: 72px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, var(--modal-bg-from, #4f46e5), var(--modal-bg-to, #6366f1));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: #ffffff;
+        box-shadow:
+            0 15px 30px -5px var(--modal-glow, rgba(99, 102, 241, 0.6)),
+            inset 0 2px 4px rgba(255, 255, 255, 0.45),
+            inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+        transform: translateZ(30px);
+        animation: float3DIcon 3s ease-in-out infinite;
+    }
+
+    @keyframes float3DIcon {
+        0%, 100% { transform: translateZ(30px) translateY(0) rotate(0deg); }
+        50% { transform: translateZ(45px) translateY(-7px) rotate(4deg); }
+    }
+
+    .modal-3d-title {
+        font-size: 21px;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0 0 8px 0;
+        letter-spacing: -0.3px;
+        position: relative;
+        z-index: 1;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+
+    .modal-3d-message {
+        font-size: 14px;
+        color: #cbd5e1;
+        line-height: 1.55;
+        margin: 0 0 24px 0;
+        position: relative;
+        z-index: 1;
+        font-weight: 400;
+    }
+
+    .modal-3d-input-group {
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 1;
+    }
+    .modal-3d-input {
+        width: 100%;
+        padding: 13px 16px;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1.5px solid rgba(255, 255, 255, 0.2);
+        border-radius: 14px;
+        color: #ffffff;
+        font-size: 14.5px;
+        font-weight: 600;
+        outline: none;
+        transition: all .2s ease;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+    }
+    .modal-3d-input:focus {
+        border-color: var(--modal-accent, #6366f1);
+        box-shadow: 0 0 0 4px var(--modal-glow, rgba(99, 102, 241, 0.25)), inset 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .modal-3d-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .modal-3d-btn {
+        flex: 1;
+        padding: 12px 20px;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+        outline: none;
+        transition: all .2s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transform-style: preserve-3d;
+        transform: translateZ(20px);
+    }
+
+    .modal-3d-btn:active {
+        transform: translateZ(5px) scale(0.97);
+    }
+
+    .modal-3d-btn-confirm {
+        background: linear-gradient(135deg, var(--modal-btn-from, #4f46e5), var(--modal-btn-to, #6366f1));
+        color: #ffffff;
+        box-shadow:
+            0 10px 25px -4px var(--modal-glow, rgba(99, 102, 241, 0.5)),
+            inset 0 1px 2px rgba(255, 255, 255, 0.4);
+    }
+    .modal-3d-btn-confirm:hover {
+        box-shadow:
+            0 14px 30px -4px var(--modal-glow, rgba(99, 102, 241, 0.7)),
+            inset 0 1px 2px rgba(255, 255, 255, 0.5);
+        transform: translateZ(25px) translateY(-2px);
+    }
+
+    .modal-3d-btn-cancel {
+        background: rgba(255, 255, 255, 0.08);
+        color: #94a3b8;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .modal-3d-btn-cancel:hover {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        transform: translateZ(25px) translateY(-2px);
+    }
+
+    .modal-3d-progress-wrap {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.06);
+        overflow: hidden;
+    }
+    .modal-3d-progress-bar {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, var(--modal-btn-from, #4f46e5), var(--modal-accent, #6366f1));
+        box-shadow: 0 0 10px var(--modal-accent, #6366f1);
+        transform-origin: left center;
+    }
     </style>
     @stack('styles')
 </head>
@@ -882,8 +1141,8 @@
         @endcan
 
         {{-- People --}}
-        @canany(['view suppliers', 'view customers'])
-        <div class="nav-section-title" style="margin-top:6px">People</div>
+        @canany(['view suppliers', 'view customers', 'view employees'])
+        <div class="nav-section-title" style="margin-top:6px">People & HR</div>
         @endcanany
         @can('view suppliers')
         <div class="nav-item">
@@ -901,6 +1160,14 @@
             </a>
         </div>
         @endcan
+        @can('view employees')
+        <div class="nav-item">
+            <a href="{{ route('employees.index') }}" class="{{ request()->routeIs('employees.*') ? 'active' : '' }}" title="Employees & Staff">
+                <i class="fas fa-id-card"></i>
+                <span class="nav-label">Employees & Staff</span>
+            </a>
+        </div>
+        @endcan
 
         {{-- System --}}
         <div class="nav-section-title" style="margin-top:6px">System</div>
@@ -913,9 +1180,9 @@
         </div>
         @endcan
         <div class="nav-item">
-            <a href="{{ route('shifts.index') }}" class="{{ request()->routeIs('shifts.*') ? 'active' : '' }}" title="Cashier Shifts">
+            <a href="{{ route('shifts.index') }}" class="{{ request()->routeIs('shifts.*') ? 'active' : '' }}" title="Salesman Shifts">
                 <i class="fas fa-business-time"></i>
-                <span class="nav-label">Cashier Shifts</span>
+                <span class="nav-label">Salesman Shifts</span>
             </a>
         </div>
         @can('view users')
@@ -984,28 +1251,73 @@
             @endcan
 
             {{-- Active Shift Indicator --}}
-            @php $currentActiveShift = auth()->user()->activeShift; @endphp
-            <a href="{{ route('shifts.index') }}" class="topbar-btn" style="width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:10px" title="Cashier Shift Tracking">
-                <i class="fas fa-clock" style="color:{{ $currentActiveShift ? '#10b981' : '#f59e0b' }}"></i>
-                <span class="nav-label">{{ $currentActiveShift ? 'Shift: ' . $currentActiveShift->duration : 'No Active Shift' }}</span>
+            @php 
+                $currentActiveShift = auth()->user()->activeShift;
+                $shiftExceeded12h = false;
+                if ($currentActiveShift) {
+                    $shiftHours = $currentActiveShift->created_at->diffInHours(now());
+                    if ($shiftHours >= 12) {
+                        $shiftExceeded12h = true;
+                    }
+                }
+            @endphp
+            <a href="{{ route('shifts.index') }}" class="topbar-btn" style="width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:10px;{{ $shiftExceeded12h ? 'background:rgba(239,68,68,.15);border-color:#ef4444;color:#ef4444;animation:pulseDanger 2s infinite;' : '' }}" title="{{ $shiftExceeded12h ? 'Active shift duration exceeds 12 hours! Please close cash drawer.' : 'Cashier Shift Tracking' }}">
+                <i class="fas fa-clock" style="color:{{ $shiftExceeded12h ? '#ef4444' : ($currentActiveShift ? '#10b981' : '#f59e0b') }}"></i>
+                <span class="nav-label">{{ $shiftExceeded12h ? '⚠️ Shift > 12h (End Shift)' : ($currentActiveShift ? 'Shift: ' . $currentActiveShift->duration : 'No Active Shift') }}</span>
             </a>
 
-            {{-- Notification Bell (expired medicines) --}}
-            @php $notifCount = \App\Models\Medicine::active()->expired()->count() + \App\Models\Medicine::active()->lowStock()->count(); @endphp
-            @can('view medicines')
-            <a href="{{ route('medicines.index') }}" class="topbar-btn" title="{{ $notifCount }} alerts">
-                <i class="fas fa-bell"></i>
-                @if($notifCount > 0)
-                    <span class="btn-badge">{{ $notifCount }}</span>
-                @endif
-            </a>
-            @endcan
+            {{-- Notification Bell (Return Alerts & Stock Alerts) --}}
+            @php
+                $stockNotifCount = \App\Models\Medicine::active()->expired()->count() + \App\Models\Medicine::active()->lowStock()->count();
+                $unreadReturnNotifs = \App\Models\SystemNotification::where('is_read', false)->latest()->take(5)->get();
+                $totalNotifs = $stockNotifCount + $unreadReturnNotifs->count();
+            @endphp
+            <div style="position:relative">
+                <button type="button" class="topbar-btn" onclick="toggleNotifMenu()" title="{{ $totalNotifs }} Notifications" style="position:relative">
+                    <i class="fas fa-bell"></i>
+                    @if($totalNotifs > 0)
+                        <span class="btn-badge" style="background:#ef4444;color:#fff">{{ $totalNotifs }}</span>
+                    @endif
+                </button>
+                <div id="notifMenu" style="display:none;position:absolute;right:0;top:48px;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:12px;width:310px;box-shadow:var(--shadow-lg);z-index:999">
+                    <div style="font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+                        <span><i class="fas fa-bell" style="color:#ef4444"></i> Notifications</span>
+                        <span style="background:rgba(239,68,68,.15);color:#ef4444;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:800">{{ $totalNotifs }} New</span>
+                    </div>
 
-            {{-- Theme Toggle: Dark / Light --}}
-            <div class="theme-toggle" role="group" aria-label="Theme">
-                <button class="theme-btn" id="theme-dark"  onclick="setTheme('dark')"  title="Dark Mode"><i class="fas fa-moon"></i></button>
-                <button class="theme-btn" id="theme-light" onclick="setTheme('light')" title="Light Mode"><i class="fas fa-sun"></i></button>
+                    @if($unreadReturnNotifs->count() > 0)
+                        <div style="font-size:10.5px;font-weight:700;color:#ef4444;margin:6px 0 4px;text-transform:uppercase">Medicine Returns</div>
+                        @foreach($unreadReturnNotifs as $sysNotif)
+                        <a href="{{ $sysNotif->link ?? route('returns.index') }}" style="display:block;padding:9px;background:var(--bg-card2);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;text-decoration:none;color:var(--text)">
+                            <div style="font-weight:700;font-size:12px;color:#ef4444"><i class="fas fa-undo"></i> {{ $sysNotif->title }}</div>
+                            <div style="font-size:11px;color:var(--text-muted);margin-top:2px">{{ $sysNotif->message }}</div>
+                            <div style="font-size:9.5px;color:var(--text-muted);margin-top:4px;text-align:right">{{ $sysNotif->created_at->diffForHumans() }}</div>
+                        </a>
+                        @endforeach
+                    @endif
+
+                    @if($stockNotifCount > 0)
+                        <a href="{{ route('medicines.index') }}" style="display:block;padding:9px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:8px;text-decoration:none;color:#f59e0b">
+                            <div style="font-weight:700;font-size:12px"><i class="fas fa-exclamation-triangle"></i> Low Stock / Expiry Alert</div>
+                            <div style="font-size:11px;opacity:.9">{{ $stockNotifCount }} medicines require attention</div>
+                        </a>
+                    @endif
+
+                    @if($totalNotifs == 0)
+                        <div style="text-align:center;padding:16px;color:var(--text-muted);font-size:12px">
+                            <i class="fas fa-check-circle" style="font-size:24px;color:#10b981;margin-bottom:6px;display:block"></i>
+                            No unread notifications
+                        </div>
+                    @endif
+                </div>
             </div>
+
+
+
+            {{-- Theme Toggle: Single Button (Default Light, click to toggle Dark/Light) --}}
+            <button type="button" class="topbar-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Switch to Dark Mode">
+                <i class="fas fa-moon" id="themeToggleIcon"></i>
+            </button>
 
             {{-- User Menu --}}
             <div class="user-menu">
@@ -1023,6 +1335,7 @@
                     @can('view settings')
                     <a href="{{ route('settings.index') }}"><i class="fas fa-cog"></i> Settings</a>
                     @endcan
+                    <a href="javascript:void(0)" onclick="openModal('changePasswordModal')"><i class="fas fa-key"></i> Change Password</a>
                     <hr>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -1082,26 +1395,52 @@
 const THEME_KEY = 'pharmacy_theme';
 
 function applyTheme(mode) {
-    const theme = (mode === 'light') ? 'light' : 'dark';
+    const theme = (mode === 'dark') ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
 
-    ['dark', 'light'].forEach(m => {
-        const btn = document.getElementById('theme-' + m);
-        if (btn) btn.classList.toggle('active', m === theme);
-    });
+    const icon = document.getElementById('themeToggleIcon');
+    const btn  = document.getElementById('themeToggleBtn');
+    if (icon && btn) {
+        if (theme === 'dark') {
+            icon.className = 'fas fa-sun';
+            icon.style.color = '#f59e0b';
+            btn.setAttribute('title', 'Switch to Light Mode');
+        } else {
+            icon.className = 'fas fa-moon';
+            icon.style.color = '';
+            btn.setAttribute('title', 'Switch to Dark Mode');
+        }
+    }
 }
 
-function setTheme(mode) {
-    localStorage.setItem(THEME_KEY, mode);
-    applyTheme(mode);
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    const nextTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, nextTheme);
+    applyTheme(nextTheme);
 }
 
-// Init on load
+// Init on load — Default is Light Theme
 (function() {
     let saved = localStorage.getItem(THEME_KEY);
-    if (saved !== 'light' && saved !== 'dark') saved = 'dark';
+    if (saved !== 'light' && saved !== 'dark') saved = 'light';
     applyTheme(saved);
 })();
+
+/* ── NOTIFICATION MENU ── */
+function toggleNotifMenu() {
+    const nm = document.getElementById('notifMenu');
+    if (nm) nm.style.display = (nm.style.display === 'none' || !nm.style.display) ? 'block' : 'none';
+}
+
+document.addEventListener('click', (e) => {
+    const nm = document.getElementById('notifMenu');
+    if (nm && nm.style.display === 'block') {
+        if (!e.target.closest('#notifMenu') && !e.target.closest('[onclick="toggleNotifMenu()"]')) {
+            nm.style.display = 'none';
+        }
+    }
+});
 
 /* ── SIDEBAR COLLAPSE ── */
 const SIDEBAR_KEY = 'pharmacy_sidebar';
@@ -1209,7 +1548,426 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 document.addEventListener('click', e => {
     if (e.target.classList.contains('modal-overlay')) e.target.classList.remove('open');
 });
+
+function confirmGlobalDelete(url, itemType, itemName) {
+    document.getElementById('globalDeleteTypeName').textContent = itemType || 'Item';
+    document.getElementById('globalDeleteTargetName').textContent = itemName ? `'${itemName}'` : 'this record';
+    document.getElementById('globalDeleteForm').action = url;
+    openModal('globalDeleteModal');
+}
 </script>
+
+<!-- Global Animated Delete Confirmation Modal -->
+<div class="modal-overlay" id="globalDeleteModal" style="z-index:9999">
+    <div class="modal" style="max-width:440px;text-align:center;padding:32px 24px;border-radius:24px;border:1px solid rgba(239,68,68,.35);background:linear-gradient(180deg, var(--bg-card) 0%, var(--bg-card2) 100%);box-shadow:0 20px 50px rgba(0,0,0,.5)">
+        
+        <!-- Animated Pulsing Trash Icon -->
+        <div style="width:76px;height:76px;margin:0 auto 20px;border-radius:50%;background:rgba(239,68,68,.12);display:flex;align-items:center;justify-content:center;position:relative;animation:pulseDanger 2s infinite">
+            <div style="width:58px;height:58px;border-radius:50%;background:rgba(239,68,68,.25);display:flex;align-items:center;justify-content:center;color:#ef4444;font-size:28px">
+                <i class="fas fa-trash-alt" style="animation:shakeIcon 1.2s ease-in-out infinite"></i>
+            </div>
+        </div>
+
+        <h3 style="font-size:21px;font-weight:800;color:var(--text);margin-bottom:8px">
+            Delete <span id="globalDeleteTypeName">Customer</span>?
+        </h3>
+        <p style="font-size:14px;color:var(--text-muted);line-height:1.5;margin-bottom:24px">
+            Are you sure you want to delete <strong id="globalDeleteTargetName" style="color:var(--text);font-weight:700"></strong>?<br>
+            <span style="font-size:12px;color:#f87171;font-weight:600;display:inline-block;margin-top:6px">⚠️ This action cannot be undone!</span>
+        </p>
+
+        <form method="POST" id="globalDeleteForm">
+            @csrf
+            @method('DELETE')
+            <div style="display:flex;gap:12px;justify-content:center">
+                <button type="button" class="btn btn-outline" onclick="closeModal('globalDeleteModal')" style="flex:1;padding:12px 18px;font-weight:600;border-radius:12px;font-size:13.5px">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-danger" style="flex:1;padding:12px 18px;font-weight:700;border-radius:12px;font-size:13.5px;background:linear-gradient(135deg, #ef4444, #dc2626);border:none;box-shadow:0 4px 15px rgba(239,68,68,.4);color:#fff">
+                    <i class="fas fa-trash-alt" style="margin-right:6px"></i> Yes, Delete
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Change Password Modal --}}
+<div class="modal-overlay" id="changePasswordModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fas fa-key" style="color:var(--primary)"></i> Change Password</h3>
+            <button type="button" class="modal-close" onclick="closeModal('changePasswordModal')">&times;</button>
+        </div>
+        <form method="POST" action="{{ route('profile.change-password') }}">
+            @csrf
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Current Password *</label>
+                    <input type="password" name="current_password" class="form-control" required placeholder="••••••••">
+                    @error('current_password')<p class="form-error">{{ $message }}</p>@enderror
+                </div>
+                <div class="form-group">
+                    <label class="form-label">New Password *</label>
+                    <input type="password" name="password" class="form-control" required placeholder="Minimum 8 characters">
+                    @error('password')<p class="form-error">{{ $message }}</p>@enderror
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm New Password *</label>
+                    <input type="password" name="password_confirmation" class="form-control" required placeholder="Re-type new password">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('changePasswordModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Password</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Global 3D Animated Glassmorphic Modal & Notification Engine -->
+<div id="modal3DOverlay" class="modal-3d-overlay" style="display:none">
+    <div class="modal-3d-wrapper">
+        <div class="modal-3d-card" id="modal3DCard">
+            <!-- Dynamic 3D Aura Glow Background -->
+            <div class="modal-3d-glow" id="modal3DGlow"></div>
+
+            <!-- 3D Icon Container -->
+            <div class="modal-3d-icon-container">
+                <div class="modal-3d-halo" id="modal3DHalo"></div>
+                <div class="modal-3d-icon-badge" id="modal3DBadge">
+                    <i id="modal3DIcon" class="fas fa-check"></i>
+                </div>
+            </div>
+
+            <!-- Title & Message -->
+            <h3 class="modal-3d-title" id="modal3DTitle">Notification</h3>
+            <p class="modal-3d-message" id="modal3DMessage"></p>
+
+            <!-- Optional Input (for 3D Prompts) -->
+            <div id="modal3DInputGroup" class="modal-3d-input-group" style="display:none">
+                <input type="text" id="modal3DInput" class="modal-3d-input" placeholder="" autocomplete="off">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="modal-3d-actions" id="modal3DActions">
+                <button type="button" class="modal-3d-btn modal-3d-btn-cancel" id="modal3DCancelBtn" style="display:none">Cancel</button>
+                <button type="button" class="modal-3d-btn modal-3d-btn-confirm" id="modal3DConfirmBtn">
+                    <span id="modal3DConfirmText">OK</span> <i class="fas fa-arrow-right" style="font-size:11px;margin-left:6px"></i>
+                </button>
+            </div>
+
+            <!-- Auto-dismiss Progress Bar -->
+            <div class="modal-3d-progress-wrap" id="modal3DProgressWrap" style="display:none">
+                <div class="modal-3d-progress-bar" id="modal3DProgressBar"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ── AUDIO SYNTHESIZER CHIME ── */
+function play3DChime(type) {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+
+        if (type === 'error') {
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(200, now + 0.2);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        } else if (type === 'warning') {
+            osc.frequency.setValueAtTime(480, now);
+            osc.frequency.exponentialRampToValueAtTime(360, now + 0.18);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        } else {
+            // Success / Info futuristic chime
+            osc.frequency.setValueAtTime(540, now);
+            osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        }
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+    } catch(e) {}
+}
+
+/* ── 3D MODAL CONTROLLER ── */
+let modal3DTimeout = null;
+let modal3DCallback = null;
+let modal3DCancelCallback = null;
+
+function close3DModal() {
+    const overlay = document.getElementById('modal3DOverlay');
+    if (!overlay) return;
+    overlay.classList.remove('active');
+    if (modal3DTimeout) { clearTimeout(modal3DTimeout); modal3DTimeout = null; }
+    setTimeout(() => {
+        if (!overlay.classList.contains('active')) {
+            overlay.style.display = 'none';
+        }
+    }, 280);
+}
+
+function show3DAlert(options) {
+    const {
+        title = 'Notification',
+        message = '',
+        type = 'success', // success | info | warning | error
+        icon = null,
+        confirmText = 'OK',
+        cancelText = null,
+        showInput = false,
+        inputPlaceholder = '',
+        inputValue = '',
+        autoClose = 0,
+        onConfirm = null,
+        onCancel = null
+    } = typeof options === 'string' ? { message: options } : options;
+
+    const overlay = document.getElementById('modal3DOverlay');
+    const card = document.getElementById('modal3DCard');
+    const titleEl = document.getElementById('modal3DTitle');
+    const msgEl = document.getElementById('modal3DMessage');
+    const iconEl = document.getElementById('modal3DIcon');
+    const inputGroup = document.getElementById('modal3DInputGroup');
+    const inputEl = document.getElementById('modal3DInput');
+    const confirmBtn = document.getElementById('modal3DConfirmBtn');
+    const confirmTextEl = document.getElementById('modal3DConfirmText');
+    const cancelBtn = document.getElementById('modal3DCancelBtn');
+    const progressWrap = document.getElementById('modal3DProgressWrap');
+    const progressBar = document.getElementById('modal3DProgressBar');
+
+    if (!overlay) return;
+
+    if (modal3DTimeout) { clearTimeout(modal3DTimeout); modal3DTimeout = null; }
+    modal3DCallback = onConfirm;
+    modal3DCancelCallback = onCancel;
+
+    // Apply Type Theme Colors
+    let glow, accent, bgFrom, bgTo, btnFrom, btnTo, defIcon;
+    if (type === 'error') {
+        glow = 'rgba(239, 68, 68, 0.45)';
+        accent = '#ef4444';
+        bgFrom = '#b91c1c';
+        bgTo = '#ef4444';
+        btnFrom = '#dc2626';
+        btnTo = '#ef4444';
+        defIcon = 'fas fa-shield-halved';
+    } else if (type === 'warning') {
+        glow = 'rgba(245, 158, 11, 0.45)';
+        accent = '#f59e0b';
+        bgFrom = '#d97706';
+        bgTo = '#f59e0b';
+        btnFrom = '#d97706';
+        btnTo = '#f59e0b';
+        defIcon = 'fas fa-exclamation-triangle';
+    } else if (type === 'info') {
+        glow = 'rgba(99, 102, 241, 0.5)';
+        accent = '#6366f1';
+        bgFrom = '#4338ca';
+        bgTo = '#6366f1';
+        btnFrom = '#4f46e5';
+        btnTo = '#6366f1';
+        defIcon = 'fas fa-info-circle';
+    } else { // success
+        glow = 'rgba(16, 185, 129, 0.45)';
+        accent = '#10b981';
+        bgFrom = '#059669';
+        bgTo = '#10b981';
+        btnFrom = '#059669';
+        btnTo = '#10b981';
+        defIcon = 'fas fa-check-circle';
+    }
+
+    card.style.setProperty('--modal-glow', glow);
+    card.style.setProperty('--modal-accent', accent);
+    card.style.setProperty('--modal-bg-from', bgFrom);
+    card.style.setProperty('--modal-bg-to', bgTo);
+    card.style.setProperty('--modal-btn-from', btnFrom);
+    card.style.setProperty('--modal-btn-to', btnTo);
+
+    titleEl.textContent = title;
+    msgEl.innerHTML = message;
+    iconEl.className = icon || defIcon;
+    confirmTextEl.textContent = confirmText;
+
+    // Handle Input Mode
+    if (showInput) {
+        inputGroup.style.display = 'block';
+        inputEl.placeholder = inputPlaceholder;
+        inputEl.value = inputValue;
+    } else {
+        inputGroup.style.display = 'none';
+    }
+
+    // Handle Cancel Button
+    if (cancelText) {
+        cancelBtn.style.display = 'inline-flex';
+        cancelBtn.textContent = cancelText;
+    } else {
+        cancelBtn.style.display = 'none';
+    }
+
+    // Auto-dismiss bar
+    if (autoClose > 0 && !showInput && !cancelText) {
+        progressWrap.style.display = 'block';
+        progressBar.style.transition = 'none';
+        progressBar.style.transform = 'scaleX(1)';
+        setTimeout(() => {
+            progressBar.style.transition = `transform ${autoClose}ms linear`;
+            progressBar.style.transform = 'scaleX(0)';
+        }, 50);
+
+        modal3DTimeout = setTimeout(() => {
+            close3DModal();
+            if (modal3DCallback) modal3DCallback();
+        }, autoClose);
+    } else {
+        progressWrap.style.display = 'none';
+    }
+
+    overlay.style.display = 'flex';
+    requestAnimationFrame(() => {
+        overlay.classList.add('active');
+        play3DChime(type);
+        if (showInput) {
+            setTimeout(() => { inputEl.focus(); inputEl.select(); }, 150);
+        } else {
+            setTimeout(() => confirmBtn.focus(), 150);
+        }
+    });
+}
+
+function show3DPrompt(options) {
+    return new Promise((resolve) => {
+        show3DAlert({
+            title: options.title || 'Enter Details',
+            message: options.message || '',
+            type: options.type || 'info',
+            icon: options.icon || 'fas fa-pen-nib',
+            showInput: true,
+            inputPlaceholder: options.placeholder || 'Type here...',
+            inputValue: options.defaultValue || '',
+            confirmText: options.confirmText || 'Submit',
+            cancelText: options.cancelText || 'Cancel',
+            onConfirm: (val) => resolve(val),
+            onCancel: () => resolve(null)
+        });
+    });
+}
+
+function show3DConfirm(options) {
+    return new Promise((resolve) => {
+        show3DAlert({
+            title: options.title || 'Are you sure?',
+            message: options.message || '',
+            type: options.type || 'warning',
+            icon: options.icon || 'fas fa-question-circle',
+            confirmText: options.confirmText || 'Yes, Confirm',
+            cancelText: options.cancelText || 'Cancel',
+            onConfirm: () => resolve(true),
+            onCancel: () => resolve(false)
+        });
+    });
+}
+
+function show3DToast(message, type = 'success', duration = 3200) {
+    let title = 'Success';
+    if (type === 'warning') title = 'Attention';
+    if (type === 'error') title = 'Alert';
+    if (type === 'info') title = 'Notice';
+    show3DAlert({ title, message, type, autoClose: duration });
+}
+
+// Button Click & Keyboard Handlers
+document.addEventListener('DOMContentLoaded', () => {
+    const confirmBtn = document.getElementById('modal3DConfirmBtn');
+    const cancelBtn = document.getElementById('modal3DCancelBtn');
+    const inputEl = document.getElementById('modal3DInput');
+    const overlay = document.getElementById('modal3DOverlay');
+    const card = document.getElementById('modal3DCard');
+
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', () => {
+            const val = inputEl ? inputEl.value : null;
+            close3DModal();
+            if (modal3DCallback) modal3DCallback(val);
+        });
+    }
+
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+            close3DModal();
+            if (modal3DCancelCallback) modal3DCancelCallback();
+        });
+    }
+
+    if (inputEl) {
+        inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                confirmBtn.click();
+            } else if (e.key === 'Escape') {
+                if (cancelBtn && cancelBtn.style.display !== 'none') cancelBtn.click();
+                else close3DModal();
+            }
+        });
+    }
+
+    // 3D Parallax Mouse Tracking
+    if (overlay && card) {
+        overlay.addEventListener('mousemove', (e) => {
+            if (!overlay.classList.contains('active')) return;
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - (rect.left + rect.width / 2);
+            const y = e.clientY - (rect.top + rect.height / 2);
+            const rotX = -(y / (rect.height / 2)) * 10;
+            const rotY = (x / (rect.width / 2)) * 10;
+            card.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(15px)`;
+        });
+
+        overlay.addEventListener('mouseleave', () => {
+            if (overlay.classList.contains('active')) {
+                card.style.transform = 'translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1)';
+            }
+        });
+    }
+});
+
+// Upgrade default window.alert & window.confirm everywhere across the app
+window.nativeAlert = window.alert;
+window.alert = function(msg) {
+    let type = 'info';
+    let title = 'Notice';
+    let icon = 'fas fa-info-circle';
+    const text = String(msg || '');
+    if (/held|success|saved|complete|registered|granted/i.test(text)) {
+        type = 'success';
+        title = 'Success!';
+        icon = 'fas fa-check-circle';
+    } else if (/stock|limit|only|warning|reorder|empty/i.test(text)) {
+        type = 'warning';
+        title = 'Attention Required';
+        icon = 'fas fa-exclamation-triangle';
+    } else if (/error|failed|denied|invalid/i.test(text)) {
+        type = 'error';
+        title = 'Access Denied';
+        icon = 'fas fa-shield-halved';
+    }
+    show3DAlert({ title, message: text, type, icon, autoClose: 3200 });
+};
+</script>
+
 @stack('scripts')
 </body>
 </html>

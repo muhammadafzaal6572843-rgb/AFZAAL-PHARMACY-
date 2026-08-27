@@ -33,6 +33,11 @@
                     @error('name')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
                 <div class="form-group">
+                    <label class="form-label">Generic Formula / Salt</label>
+                    <input type="text" name="generic_name" class="form-control" placeholder="e.g. Paracetamol, Omeprazole, Ciprofloxacin..." value="{{ old('generic_name') }}">
+                    @error('generic_name')<p class="form-error">{{ $message }}</p>@enderror
+                </div>
+                <div class="form-group">
                     <label class="form-label">Manufacturer</label>
                     <input type="text" name="manufacturer_name" class="form-control" placeholder="e.g. GSK Pakistan" value="{{ old('manufacturer_name') }}">
                 </div>
@@ -41,10 +46,17 @@
                     <input type="text" name="barcode" class="form-control" placeholder="Scan or enter barcode" value="{{ old('barcode') }}">
                     @error('barcode')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
-                <div class="form-group">
-                    <label class="form-label">Batch No.</label>
-                    <input type="text" name="batch_no" class="form-control" placeholder="e.g. B-90412" value="{{ old('batch_no') }}">
-                    @error('batch_no')<p class="form-error">{{ $message }}</p>@enderror
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Batch No.</label>
+                        <input type="text" name="batch_no" class="form-control" placeholder="e.g. B-90412" value="{{ old('batch_no') }}">
+                        @error('batch_no')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">📍 Rack / Shelf Location</label>
+                        <input type="text" name="rack_number" class="form-control" placeholder="e.g. Rack A-1, Shelf 3" value="{{ old('rack_number') }}">
+                        @error('rack_number')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Unit</label>

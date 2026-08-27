@@ -37,7 +37,7 @@
                     <td style="color:#a5b4fc;font-weight:600">{{ $purchase->invoice_no }}</td>
                     <td style="font-weight:600">{{ $purchase->supplier?->name }}</td>
                     <td>{{ $purchase->purchase_date->format('M d, Y') }}</td>
-                    <td><span class="badge badge-info">{{ $purchase->items->count() ?? 0 }}</span></td>
+                    <td><span class="badge badge-info">{{ $purchase->items_count ?? 0 }}</span></td>
                     <td style="font-weight:700">₨{{ number_format($purchase->grand_total, 2) }}</td>
                     <td style="color:var(--text-muted)">{{ $purchase->user?->name }}</td>
                     <td>

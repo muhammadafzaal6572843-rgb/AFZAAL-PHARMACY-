@@ -299,7 +299,7 @@
 
         <div class="credentials-hint">
             <div class="hint-title" style="display:flex;justify-content:space-between;align-items:center">
-                <span>Demo Credentials — passwords: <strong style="color:#a5b4fc">password</strong></span>
+                <span>Demo Credentials — Password: <strong style="color:#34d399">Afzaal@786</strong></span>
                 <button type="button" onclick="document.getElementById('demoCreds').classList.toggle('hidden')" style="background:none;border:none;color:#818cf8;font-size:11px;cursor:pointer;text-decoration:underline">Toggle</button>
             </div>
             <div id="demoCreds">
@@ -311,9 +311,9 @@
                     <span class="cred-role">💊 Pharmacist</span>
                     <span class="cred-email">pharmacist@pharmacy.com</span>
                 </div>
-                <div class="cred-item" onclick="fillCreds('cashier@pharmacy.com')" style="cursor:pointer">
-                    <span class="cred-role">💵 Cashier</span>
-                    <span class="cred-email">cashier@pharmacy.com</span>
+                <div class="cred-item" onclick="fillCreds('salesman@pharmacy.com')" style="cursor:pointer">
+                    <span class="cred-role">👔 Salesman</span>
+                    <span class="cred-email">salesman@pharmacy.com</span>
                 </div>
                 <div class="cred-item" onclick="fillCreds('manager@pharmacy.com')" style="cursor:pointer">
                     <span class="cred-role">📦 Store Manager</span>
@@ -341,7 +341,7 @@ function togglePassLogin() {
 
 function fillCreds(email) {
     document.getElementById('email').value = email;
-    document.getElementById('password').value = 'password';
+    document.getElementById('password').value = 'Afzaal@786';
 }
 </script>
 </body>

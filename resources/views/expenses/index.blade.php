@@ -54,10 +54,11 @@
                                 onclick="editExpense({{ $exp->id }}, '{{ addslashes($exp->title) }}', '{{ $exp->category }}', {{ $exp->amount }}, '{{ $exp->expense_date->format('Y-m-d') }}', '{{ addslashes($exp->description ?? '') }}')"
                                 title="Edit"><i class="fas fa-edit"></i>
                             </button>
-                            <form method="POST" action="{{ route('expenses.destroy', $exp) }}" onsubmit="return confirm('Delete this expense?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm btn-icon"><i class="fas fa-trash"></i></button>
-                            </form>
+                            <button type="button" class="btn btn-danger btn-sm btn-icon" 
+                                onclick="confirmGlobalDelete('{{ route('expenses.destroy', $exp) }}', 'Expense', '{{ addslashes($exp->title) }}')" 
+                                title="Delete Expense">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>

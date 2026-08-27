@@ -44,7 +44,7 @@
                 <div style="font-size:13px;color:var(--text-muted);margin-top:4px">
                     Customer: <strong style="color:var(--text)">{{ $sale->customer?->name ?? 'Walk-in Customer' }}</strong>
                     · Date: {{ $sale->created_at->format('M d, Y @ h:i A') }}
-                    · Cashier: {{ $sale->user?->name }}
+                    · Salesman: {{ $sale->user?->name }}
                 </div>
             </div>
             <div style="text-align:right">
@@ -103,8 +103,8 @@
                                 <input type="hidden" name="items[{{ $index }}][medicine_id]" value="{{ $item->medicine_id }}" id="med_{{ $index }}" disabled>
                                 <input type="hidden" name="items[{{ $index }}][unit_price]" value="{{ $item->sale_price }}" id="price_{{ $index }}" disabled>
                                 <input type="number" name="items[{{ $index }}][quantity]" id="qty_{{ $index }}"
-                                       class="form-control qty-input" value="1" min="1" max="{{ $maxReturnable }}"
-                                       oninput="calcRowRefund({{ $index }})" disabled style="width:100px;font-weight:700">
+                                       class="form-control qty-input" value="0" min="0" max="{{ $maxReturnable }}"
+                                       oninput="onQtyChange({{ $index }})" placeholder="0" style="width:100px;font-weight:700">
                             @else
                                 <span style="color:#ef4444;font-size:12px;font-weight:600">Fully Returned</span>
                             @endif
@@ -158,20 +158,41 @@
 
 @push('scripts')
 <script>
+function onQtyChange(index) {
+    const qtyInput = document.getElementById('qty_' + index);
+    const chk = document.getElementById('chk_' + index);
+    const med = document.getElementById('med_' + index);
+    const price = document.getElementById('price_' + index);
+
+    const val = parseFloat(qtyInput?.value) || 0;
+    if (val > 0) {
+        if (chk) chk.checked = true;
+        if (med) med.disabled = false;
+        if (price) price.disabled = false;
+    } else {
+        if (chk) chk.checked = false;
+        if (med) med.disabled = true;
+        if (price) price.disabled = true;
+    }
+    calcRowRefund(index);
+}
+
 function toggleItemRow(index) {
     const chk = document.getElementById('chk_' + index);
     const med = document.getElementById('med_' + index);
     const price = document.getElementById('price_' + index);
-    const qty = document.getElementById('qty_' + index);
+    const qtyInput = document.getElementById('qty_' + index);
 
     if (chk && chk.checked) {
         if (med) med.disabled = false;
         if (price) price.disabled = false;
-        if (qty) qty.disabled = false;
+        if (qtyInput && (parseFloat(qtyInput.value) || 0) === 0) {
+            qtyInput.value = 1;
+        }
     } else {
         if (med) med.disabled = true;
         if (price) price.disabled = true;
-        if (qty) qty.disabled = true;
+        if (qtyInput) qtyInput.value = 0;
     }
     calcRowRefund(index);
 }

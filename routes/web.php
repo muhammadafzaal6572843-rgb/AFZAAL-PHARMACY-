@@ -15,6 +15,7 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\ReturnController;
+use App\Http\Controllers\EmployeeController;
 
 // Authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -30,13 +31,16 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Dashboard — all authenticated users
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/profile/change-password', [AuthController::class, 'changePassword'])->name('profile.change-password');
 
     // --- POS & Sales ---
     Route::middleware('can:access pos')->group(function () {
         Route::get('pos', [POSController::class, 'index'])->name('pos.index');
         Route::get('pos/search', [POSController::class, 'search'])->name('pos.search');
         Route::post('pos/store', [POSController::class, 'store'])->name('pos.store');
+        Route::post('pos/customer-quick-store', [POSController::class, 'quickCustomerStore'])->name('pos.customer-quick-store');
         Route::get('pos/invoice/{sale}', [POSController::class, 'invoice'])->name('pos.invoice');
+        Route::get('pos/invoice/{sale}/pdf', [POSController::class, 'invoicePdf'])->name('pos.invoice.pdf');
     });
 
     Route::middleware('can:view sales')->group(function () {
@@ -50,6 +54,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('can:create medicines')->group(function () {
         Route::get('medicines/create', [MedicineController::class, 'create'])->name('medicines.create');
         Route::post('medicines', [MedicineController::class, 'store'])->name('medicines.store');
+        Route::post('medicines/quick-store', [MedicineController::class, 'quickStore'])->name('medicines.quick-store');
     });
     Route::middleware('can:edit medicines')->group(function () {
         Route::get('medicines/{medicine}/edit', [MedicineController::class, 'edit'])->name('medicines.edit');
@@ -105,13 +110,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     });
 
     // --- Purchases ---
-    Route::middleware('can:view purchases')->group(function () {
-        Route::get('purchases', [PurchaseController::class, 'index'])->name('purchases.index');
-        Route::get('purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
-    });
     Route::middleware('can:create purchases')->group(function () {
         Route::get('purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
         Route::post('purchases', [PurchaseController::class, 'store'])->name('purchases.store');
+    });
+    Route::middleware('can:view purchases')->group(function () {
+        Route::get('purchases', [PurchaseController::class, 'index'])->name('purchases.index');
+        Route::get('purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
     });
 
     // --- Expenses ---
@@ -131,6 +136,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     // --- Reports ---
     Route::middleware('can:view reports')->group(function () {
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
     });
 
     // --- Settings (Super Admin / Admin only) ---
@@ -163,9 +169,32 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('shifts/start', [ShiftController::class, 'start'])->name('shifts.start');
     Route::post('shifts/end', [ShiftController::class, 'end'])->name('shifts.end');
 
-    // --- Medicine Returns & Refunds ---
-    Route::get('returns', [ReturnController::class, 'index'])->name('returns.index');
-    Route::get('returns/create', [ReturnController::class, 'create'])->name('returns.create');
-    Route::post('returns', [ReturnController::class, 'store'])->name('returns.store');
-    Route::get('returns/{return}', [ReturnController::class, 'show'])->name('returns.show');
+    // M4 FIX: Returns routes par permission middleware — pehle koi bhi access kar sakta tha
+    Route::middleware('can:view returns')->group(function () {
+        Route::get('returns', [ReturnController::class, 'index'])->name('returns.index');
+        Route::get('returns/pdf', [ReturnController::class, 'pdf'])->name('returns.pdf');
+        Route::get('returns/{return}', [ReturnController::class, 'show'])->name('returns.show');
+    });
+    Route::middleware('can:process returns')->group(function () {
+        Route::get('returns/create', [ReturnController::class, 'create'])->name('returns.create');
+        Route::post('returns', [ReturnController::class, 'store'])->name('returns.store');
+    });
+
+    // --- Employees & Payroll ---
+    Route::middleware('can:view employees')->group(function () {
+        Route::get('employees', [EmployeeController::class, 'index'])->name('employees.index');
+        Route::get('employees/{employee}/payroll', [EmployeeController::class, 'payroll'])->name('employees.payroll');
+    });
+    Route::middleware('can:create employees')->group(function () {
+        Route::post('employees', [EmployeeController::class, 'store'])->name('employees.store');
+    });
+    Route::middleware('can:edit employees')->group(function () {
+        Route::put('employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+    });
+    Route::middleware('can:delete employees')->group(function () {
+        Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+    });
+    Route::middleware('can:manage payroll')->group(function () {
+        Route::post('employees/{employee}/pay-salary', [EmployeeController::class, 'paySalary'])->name('employees.pay-salary');
+    });
 });

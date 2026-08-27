@@ -82,10 +82,14 @@ class DatabaseSeeder extends Seeder
         $vitaminsCat     = MedicineCategory::where('name', 'Vitamins')->first();
         $antacidsCat     = MedicineCategory::where('name', 'Antacids')->first();
         $antihistCat     = MedicineCategory::where('name', 'Antihistamines')->first();
-        $suppCat         = MedicineCategory::where('name', 'Supplements')->first();
+        $cardioCat       = MedicineCategory::where('name', 'Cardiovascular')->first();
+        $diabeticCat     = MedicineCategory::where('name', 'Antidiabetics')->first();
         $firstAidCat     = MedicineCategory::where('name', 'First Aid')->first();
+        $suppCat         = MedicineCategory::where('name', 'Supplements')->first();
+        $dermaCat        = MedicineCategory::where('name', 'Dermatology')->first();
 
         $medicines = [
+            // Analgesics (Pain relief)
             [
                 'category_id' => $analgesicsCat?->id,
                 'name' => 'Panadol 500mg (Strip of 10)',
@@ -113,6 +117,73 @@ class DatabaseSeeder extends Seeder
                 'status' => 'active',
             ],
             [
+                'category_id' => $analgesicsCat?->id,
+                'name' => 'Disprin 300mg (Strip of 10)',
+                'manufacturer_name' => 'Reckitt Pakistan',
+                'barcode' => 'PAK-RKT-002',
+                'unit' => 'strip',
+                'purchase_price' => 12.00,
+                'sale_price' => 18.00,
+                'quantity' => 0,    // Out of stock
+                'expiry_date' => Carbon::now()->addMonths(6),
+                'reorder_level' => 30,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $analgesicsCat?->id,
+                'name' => 'Ponstan 500mg Tablet (Strip of 10)',
+                'manufacturer_name' => 'Pfizer Pakistan',
+                'barcode' => 'PAK-PFZ-002',
+                'unit' => 'strip',
+                'purchase_price' => 35.00,
+                'sale_price' => 50.00,
+                'quantity' => 120,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 25,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $analgesicsCat?->id,
+                'name' => 'Febrol 500mg Tablet (Strip of 10)',
+                'manufacturer_name' => 'Wyeth Pakistan',
+                'barcode' => 'PAK-WYT-001',
+                'unit' => 'strip',
+                'purchase_price' => 15.00,
+                'sale_price' => 22.00,
+                'quantity' => 180,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 40,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $analgesicsCat?->id,
+                'name' => 'Voltral 50mg Tablet',
+                'manufacturer_name' => 'Novartis Pakistan',
+                'barcode' => 'PAK-NVR-001',
+                'unit' => 'tablet',
+                'purchase_price' => 25.00,
+                'sale_price' => 35.00,
+                'quantity' => 90,
+                'expiry_date' => Carbon::now()->addMonths(15),
+                'reorder_level' => 20,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $analgesicsCat?->id,
+                'name' => 'Synflex 550mg Tablet',
+                'manufacturer_name' => 'Martin Dow',
+                'barcode' => 'PAK-MDW-001',
+                'unit' => 'tablet',
+                'purchase_price' => 30.00,
+                'sale_price' => 42.00,
+                'quantity' => 85,
+                'expiry_date' => Carbon::now()->addYears(1),
+                'reorder_level' => 15,
+                'status' => 'active',
+            ],
+
+            // Antibiotics
+            [
                 'category_id' => $antibioticsCat?->id,
                 'name' => 'Augmentin 625mg (Box of 10)',
                 'manufacturer_name' => 'GSK Pakistan',
@@ -139,16 +210,70 @@ class DatabaseSeeder extends Seeder
                 'status' => 'active',
             ],
             [
-                'category_id' => $vitaminsCat?->id,
-                'name' => 'Centrum Adult Multivitamin',
-                'manufacturer_name' => 'Pfizer',
-                'barcode' => 'PAK-PFZ-001',
-                'unit' => 'bottle',
-                'purchase_price' => 800.00,
-                'sale_price' => 1100.00,
-                'quantity' => 35,
+                'category_id' => $antibioticsCat?->id,
+                'name' => 'Flagyl 400mg Tablet (Strip of 10)',
+                'manufacturer_name' => 'Sanofi Pakistan',
+                'barcode' => 'PAK-SNF-001',
+                'unit' => 'strip',
+                'purchase_price' => 28.00,
+                'sale_price' => 40.00,
+                'quantity' => 250,
                 'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 50,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $antibioticsCat?->id,
+                'name' => 'Cefspan 400mg Capsule (Box of 5)',
+                'manufacturer_name' => 'Barrett Hodgson',
+                'barcode' => 'PAK-BHD-001',
+                'unit' => 'pcs',
+                'purchase_price' => 480.00,
+                'sale_price' => 600.00,
+                'quantity' => 40,
+                'expiry_date' => Carbon::now()->addMonths(14),
                 'reorder_level' => 10,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $antibioticsCat?->id,
+                'name' => 'Klaricid 250mg Tablet',
+                'manufacturer_name' => 'Abbott Pakistan',
+                'barcode' => 'PAK-ABT-003',
+                'unit' => 'strip',
+                'purchase_price' => 220.00,
+                'sale_price' => 290.00,
+                'quantity' => 65,
+                'expiry_date' => Carbon::now()->addYears(1),
+                'reorder_level' => 15,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $antibioticsCat?->id,
+                'name' => 'Ciprofloxacin 500mg (Old Stock)',
+                'manufacturer_name' => 'Generic',
+                'barcode' => 'PAK-EXP-001',
+                'unit' => 'strip',
+                'purchase_price' => 80.00,
+                'sale_price' => 110.00,
+                'quantity' => 20,
+                'expiry_date' => Carbon::now()->subMonths(2),  // Expired
+                'reorder_level' => 10,
+                'status' => 'active',
+            ],
+
+            // Antacids & Gastro
+            [
+                'category_id' => $antacidsCat?->id,
+                'name' => 'Risek 20mg Capsule (Strip of 14)',
+                'manufacturer_name' => 'Getz Pharma',
+                'barcode' => 'PAK-GTZ-002',
+                'unit' => 'strip',
+                'purchase_price' => 180.00,
+                'sale_price' => 240.00,
+                'quantity' => 110,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 25,
                 'status' => 'active',
             ],
             [
@@ -165,6 +290,34 @@ class DatabaseSeeder extends Seeder
                 'status' => 'active',
             ],
             [
+                'category_id' => $antacidsCat?->id,
+                'name' => 'Gravinate 50mg Tablet',
+                'manufacturer_name' => 'Searle Pakistan',
+                'barcode' => 'PAK-SRL-002',
+                'unit' => 'strip',
+                'purchase_price' => 20.00,
+                'sale_price' => 30.00,
+                'quantity' => 140,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 30,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $antacidsCat?->id,
+                'name' => 'Nospa 40mg Tablet (Strip of 10)',
+                'manufacturer_name' => 'Sanofi Pakistan',
+                'barcode' => 'PAK-SNF-002',
+                'unit' => 'strip',
+                'purchase_price' => 45.00,
+                'sale_price' => 65.00,
+                'quantity' => 95,
+                'expiry_date' => Carbon::now()->addYears(1),
+                'reorder_level' => 20,
+                'status' => 'active',
+            ],
+
+            // Antihistamines & Cold/Cough
+            [
                 'category_id' => $antihistCat?->id,
                 'name' => 'Zyrtec 10mg Tablet',
                 'manufacturer_name' => 'Searle Pakistan',
@@ -175,6 +328,112 @@ class DatabaseSeeder extends Seeder
                 'quantity' => 300,
                 'expiry_date' => Carbon::now()->addYears(2),
                 'reorder_level' => 50,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $antihistCat?->id,
+                'name' => 'Rigix 10mg Tablet (Strip of 10)',
+                'manufacturer_name' => 'AGP Limited',
+                'barcode' => 'PAK-AGP-001',
+                'unit' => 'strip',
+                'purchase_price' => 50.00,
+                'sale_price' => 75.00,
+                'quantity' => 160,
+                'expiry_date' => Carbon::now()->addMonths(22),
+                'reorder_level' => 30,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $antihistCat?->id,
+                'name' => 'Softin 10mg Tablet (Strip of 10)',
+                'manufacturer_name' => 'CCL Pharmaceuticals',
+                'barcode' => 'PAK-CCL-001',
+                'unit' => 'strip',
+                'purchase_price' => 60.00,
+                'sale_price' => 85.00,
+                'quantity' => 130,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 25,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $antihistCat?->id,
+                'name' => 'Arinac Forte Tablet (Strip of 10)',
+                'manufacturer_name' => 'Abbott Pakistan',
+                'barcode' => 'PAK-ABT-005',
+                'unit' => 'strip',
+                'purchase_price' => 55.00,
+                'sale_price' => 78.00,
+                'quantity' => 175,
+                'expiry_date' => Carbon::now()->addYears(1),
+                'reorder_level' => 35,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $antihistCat?->id,
+                'name' => 'Hydryllin Syrup 120ml',
+                'manufacturer_name' => 'Searle Pakistan',
+                'barcode' => 'PAK-SRL-003',
+                'unit' => 'bottle',
+                'purchase_price' => 90.00,
+                'sale_price' => 125.00,
+                'quantity' => 70,
+                'expiry_date' => Carbon::now()->addMonths(18),
+                'reorder_level' => 15,
+                'status' => 'active',
+            ],
+
+            // Vitamins & Supplements
+            [
+                'category_id' => $vitaminsCat?->id,
+                'name' => 'Centrum Adult Multivitamin',
+                'manufacturer_name' => 'Pfizer',
+                'barcode' => 'PAK-PFZ-001',
+                'unit' => 'bottle',
+                'purchase_price' => 800.00,
+                'sale_price' => 1100.00,
+                'quantity' => 35,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 10,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $vitaminsCat?->id,
+                'name' => 'Surbex Z Tablet (Bottle of 30)',
+                'manufacturer_name' => 'Abbott Pakistan',
+                'barcode' => 'PAK-ABT-004',
+                'unit' => 'bottle',
+                'purchase_price' => 260.00,
+                'sale_price' => 350.00,
+                'quantity' => 95,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 20,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $vitaminsCat?->id,
+                'name' => 'Evion 400mg Capsule (Strip of 10)',
+                'manufacturer_name' => 'Merck Pakistan',
+                'barcode' => 'PAK-MRK-001',
+                'unit' => 'strip',
+                'purchase_price' => 70.00,
+                'sale_price' => 98.00,
+                'quantity' => 140,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 30,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $vitaminsCat?->id,
+                'name' => 'CAC 1000 Plus Effervescent (Pack of 10)',
+                'manufacturer_name' => 'GSK Pakistan',
+                'barcode' => 'PAK-GSK-004',
+                'unit' => 'pcs',
+                'purchase_price' => 190.00,
+                'sale_price' => 250.00,
+                'quantity' => 80,
+                'expiry_date' => Carbon::now()->addMonths(16),
+                'reorder_level' => 15,
                 'status' => 'active',
             ],
             [
@@ -190,6 +449,77 @@ class DatabaseSeeder extends Seeder
                 'reorder_level' => 5,
                 'status' => 'active',
             ],
+
+            // Cardiovascular
+            [
+                'category_id' => $cardioCat?->id,
+                'name' => 'Tenormin 50mg Tablet (Strip of 14)',
+                'manufacturer_name' => 'AstraZeneca',
+                'barcode' => 'PAK-AZN-001',
+                'unit' => 'strip',
+                'purchase_price' => 110.00,
+                'sale_price' => 150.00,
+                'quantity' => 60,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 15,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $cardioCat?->id,
+                'name' => 'Loprin 75mg Tablet (Strip of 10)',
+                'manufacturer_name' => 'Highnoon Laboratories',
+                'barcode' => 'PAK-HNL-001',
+                'unit' => 'strip',
+                'purchase_price' => 22.00,
+                'sale_price' => 32.00,
+                'quantity' => 210,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 40,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $cardioCat?->id,
+                'name' => 'Softvas 5mg Tablet',
+                'manufacturer_name' => 'Getz Pharma',
+                'barcode' => 'PAK-GTZ-003',
+                'unit' => 'strip',
+                'purchase_price' => 95.00,
+                'sale_price' => 130.00,
+                'quantity' => 75,
+                'expiry_date' => Carbon::now()->addYears(1),
+                'reorder_level' => 15,
+                'status' => 'active',
+            ],
+
+            // Antidiabetics
+            [
+                'category_id' => $diabeticCat?->id,
+                'name' => 'Glucophage 500mg Tablet',
+                'manufacturer_name' => 'Merck Pakistan',
+                'barcode' => 'PAK-MRK-003',
+                'unit' => 'strip',
+                'purchase_price' => 45.00,
+                'sale_price' => 65.00,
+                'quantity' => 190,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 30,
+                'status' => 'active',
+            ],
+            [
+                'category_id' => $diabeticCat?->id,
+                'name' => 'Getryl 2mg Tablet (Strip of 10)',
+                'manufacturer_name' => 'Getz Pharma',
+                'barcode' => 'PAK-GTZ-004',
+                'unit' => 'strip',
+                'purchase_price' => 110.00,
+                'sale_price' => 155.00,
+                'quantity' => 85,
+                'expiry_date' => Carbon::now()->addYears(1),
+                'reorder_level' => 20,
+                'status' => 'active',
+            ],
+
+            // First Aid & Dermatology
             [
                 'category_id' => $firstAidCat?->id,
                 'name' => 'Betadine Solution 100ml',
@@ -204,30 +534,29 @@ class DatabaseSeeder extends Seeder
                 'status' => 'active',
             ],
             [
-                'category_id' => $analgesicsCat?->id,
-                'name' => 'Disprin 300mg (Strip of 10)',
-                'manufacturer_name' => 'Reckitt Pakistan',
-                'barcode' => 'PAK-RKT-002',
-                'unit' => 'strip',
-                'purchase_price' => 12.00,
-                'sale_price' => 18.00,
-                'quantity' => 0,    // Out of stock
-                'expiry_date' => Carbon::now()->addMonths(6),
-                'reorder_level' => 30,
+                'category_id' => $dermaCat?->id,
+                'name' => 'Dermovate Ointment 20g',
+                'manufacturer_name' => 'GSK Pakistan',
+                'barcode' => 'PAK-GSK-006',
+                'unit' => 'tube',
+                'purchase_price' => 85.00,
+                'sale_price' => 120.00,
+                'quantity' => 50,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 10,
                 'status' => 'active',
             ],
-            // Expired medicine for testing
             [
-                'category_id' => $antibioticsCat?->id,
-                'name' => 'Ciprofloxacin 500mg (Old Stock)',
-                'manufacturer_name' => 'Generic',
-                'barcode' => 'PAK-EXP-001',
-                'unit' => 'strip',
-                'purchase_price' => 80.00,
-                'sale_price' => 110.00,
-                'quantity' => 20,
-                'expiry_date' => Carbon::now()->subMonths(2),  // Expired
-                'reorder_level' => 10,
+                'category_id' => $dermaCat?->id,
+                'name' => 'Polyfax Skin Ointment 20g',
+                'manufacturer_name' => 'GSK Pakistan',
+                'barcode' => 'PAK-GSK-007',
+                'unit' => 'tube',
+                'purchase_price' => 65.00,
+                'sale_price' => 95.00,
+                'quantity' => 65,
+                'expiry_date' => Carbon::now()->addYears(2),
+                'reorder_level' => 15,
                 'status' => 'active',
             ],
         ];
@@ -238,12 +567,47 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        $this->command->info('✅ Sample data seeded: Categories, Suppliers, Customers, Medicines.');
+        // 7. Sample Employees
+        $employees = [
+            [
+                'name' => 'Ali Raza',
+                'designation' => 'Salesman',
+                'phone' => '0300-9876543',
+                'cnic' => '35202-1234567-1',
+                'salary' => 50000.00,
+                'joining_date' => Carbon::now()->subMonths(6),
+                'status' => 'active',
+            ],
+            [
+                'name' => 'Zubair Ahmed',
+                'designation' => 'Helper',
+                'phone' => '0301-8765432',
+                'cnic' => '35202-7654321-3',
+                'salary' => 30000.00,
+                'joining_date' => Carbon::now()->subMonths(3),
+                'status' => 'active',
+            ],
+            [
+                'name' => 'Dr. Ahmed Pharmacist',
+                'designation' => 'Pharmacist',
+                'phone' => '0301-2345678',
+                'cnic' => '35202-5554443-9',
+                'salary' => 85000.00,
+                'joining_date' => Carbon::now()->subYears(1),
+                'status' => 'active',
+            ],
+        ];
+
+        foreach ($employees as $emp) {
+            \App\Models\Employee::firstOrCreate(['cnic' => $emp['cnic']], $emp);
+        }
+
+        $this->command->info('✅ Sample data seeded: Categories, Suppliers, Customers, Medicines, Employees.');
         $this->command->info('');
         $this->command->info('🔐 Demo Login Credentials:');
-        $this->command->info('   Super Admin  → admin@pharmacy.com     / password');
-        $this->command->info('   Pharmacist   → pharmacist@pharmacy.com / password');
-        $this->command->info('   Cashier      → cashier@pharmacy.com   / password');
-        $this->command->info('   Store Manager→ manager@pharmacy.com    / password');
+        $this->command->info('   Super Admin  → admin@pharmacy.com     / Afzaal@786');
+        $this->command->info('   Pharmacist   → pharmacist@pharmacy.com / Afzaal@786');
+        $this->command->info('   Salesman     → salesman@pharmacy.com   / Afzaal@786');
+        $this->command->info('   Store Manager→ manager@pharmacy.com    / Afzaal@786');
     }
 }

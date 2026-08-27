@@ -72,10 +72,11 @@
                                 title="Edit"><i class="fas fa-edit"></i>
                             </button>
                             <a href="{{ route('customers.sales', $cust) }}" class="btn btn-outline btn-sm btn-icon" title="Sales"><i class="fas fa-shopping-cart"></i></a>
-                            <form method="POST" action="{{ route('customers.destroy', $cust) }}" onsubmit="return confirm('Delete this customer?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm btn-icon"><i class="fas fa-trash"></i></button>
-                            </form>
+                            <button type="button" class="btn btn-danger btn-sm btn-icon"
+                                onclick="confirmGlobalDelete('{{ route('customers.destroy', $cust) }}', 'Customer', '{{ addslashes($cust->name) }}')"
+                                title="Delete Customer">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>
