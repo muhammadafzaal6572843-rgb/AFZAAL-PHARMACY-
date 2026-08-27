@@ -325,7 +325,7 @@
             <button class="modal-close" onclick="closeModal('checkoutModal')"><i class="fas fa-times"></i></button>
         </div>
 
-        <form method="POST" action="{{ route('pos.store') }}" id="checkoutForm" onsubmit="return validateCheckoutForm()">
+        <form method="POST" action="{{ route('pos.store') }}" id="checkoutForm">
             @csrf
             <div class="modal-body">
                 <!-- Summary Card -->
@@ -484,31 +484,6 @@
     </div>
 </div>
 
-<!-- ==========================================
-     MANAGER PIN OVERRIDE MODAL (For Heavy Discount)
-     ========================================== -->
-<div class="modal-overlay" id="managerPinModal">
-    <div class="modal" style="max-width:400px">
-        <div class="modal-header">
-            <h3><i class="fas fa-user-shield" style="color:#ef4444;margin-right:8px"></i> Manager PIN Required</h3>
-            <button class="modal-close" onclick="closeModal('managerPinModal')"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body">
-            <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
-                Discount exceeds allowed cashier limit (<strong style="color:#ef4444">10%</strong>). Please enter Manager/Admin PIN code to approve.
-            </p>
-            <div class="form-group">
-                <label class="form-label">Enter Admin / Manager Password/PIN *</label>
-                <input type="password" id="managerPinInput" class="form-control" placeholder="••••••••" autofocus>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-outline" onclick="closeModal('managerPinModal')">Cancel</button>
-            <button type="button" class="btn btn-primary" onclick="verifyManagerPin()"><i class="fas fa-unlock-alt"></i> Approve Discount</button>
-        </div>
-    </div>
-</div>
-
 @endsection
 
 @push('scripts')
@@ -521,7 +496,6 @@ let cart = [];
 let searchTimeout;
 let currentGrandTotal = 0;
 let selectedCustomer = { id: null, name: '' };
-let managerPinApproved = false;
 
 // 1. MEDICINE SEARCH WITH LIVE STOCK, BARCODE & DEDICATED GENERIC SEARCH
 const medSearchInput = document.getElementById('medicineSearch');
@@ -1148,48 +1122,7 @@ function saveQuickCustomer(e) {
     });
 }
 
-// 6. CASHIER DISCOUNT LIMIT & MANAGER PIN VALIDATION
-function validateCheckoutForm() {
-    const rawSub = cart.reduce((s, i) => s + i.qty * i.price, 0);
-    const totalDisc = parseFloat(document.getElementById('h_discount').value) || 0;
-    const discPct = rawSub > 0 ? (totalDisc / rawSub) * 100 : 0;
-
-    // If non-admin user exceeds 10% discount and PIN not approved yet
-    if (!isSuperAdmin && discPct > 10 && !managerPinApproved) {
-        openModal('managerPinModal');
-        return false;
-    }
-    return true;
-}
-
-function verifyManagerPin() {
-    const pin = document.getElementById('managerPinInput').value;
-    if (!pin) return;
-
-    if (pin === '1234' || pin === 'admin' || pin === 'password') {
-        managerPinApproved = true;
-        closeModal('managerPinModal');
-        show3DAlert({
-            title: 'Approval Granted!',
-            message: 'Manager authorization code accepted successfully.',
-            type: 'success',
-            icon: 'fas fa-shield-check',
-            autoClose: 2000,
-            onConfirm: () => document.getElementById('checkoutForm').submit()
-        });
-        setTimeout(() => document.getElementById('checkoutForm').submit(), 1200);
-    } else {
-        show3DAlert({
-            title: 'Access Denied',
-            message: 'Invalid Manager PIN Code. Authorization rejected.',
-            type: 'error',
-            icon: 'fas fa-shield-halved',
-            autoClose: 3000
-        });
-    }
-}
-
-// 7. GLOBAL POS KEYBOARD SHORTCUTS
+// 6. GLOBAL POS KEYBOARD SHORTCUTS
 document.addEventListener('keydown', function(e) {
     // F2: Focus Search Input
     if (e.key === 'F2') {
@@ -1224,7 +1157,6 @@ document.addEventListener('keydown', function(e) {
         closeModal('checkoutModal');
         closeModal('heldSalesModal');
         closeModal('quickCustomerModal');
-        closeModal('managerPinModal');
     }
 });
 
